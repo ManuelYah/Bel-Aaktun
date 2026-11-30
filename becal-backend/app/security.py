@@ -174,3 +174,52 @@ class LimiteDeFallos:
 
 
 limite_login = LimiteDeFallos()
+# Reservas y apartados enviados por IP (anti-spam). Mismo mecanismo que el login.
+limite_solicitudes = LimiteDeFallos()
+# Solicitudes de "olvidé mi contraseña" por IP.
+limite_recuperacion = LimiteDeFallos()
+
+
+# ---------------------------------------------------------------- recuperar contraseña
+_SALT_RECUPERAR = "bel-aaktun-recuperar-v1"
+RECUPERAR_MAX_AGE = 3600  # el enlace vale 1 hora
+PASSWORD_LARGO_MINIMO = 8
+
+
+def _serializador_recuperar():
+    return URLSafeTimedSerializer(current_app.config["SECRET_KEY"], salt=_SALT_RECUPERAR)
+
+
+def _huella(password_hash):
+    # Parte del hash actual: al cambiar la contraseña el enlace deja de servir (un solo uso).
+    return (password_hash or "")[-16:]
+
+
+def crear_token_recuperacion(usuario):
+    return _serializador_recuperar().dumps({"uid": int(usuario["id"]), "h": _huella(usuario["password_hash"])})
+
+
+def leer_token_recuperacion(token):
+    """Devuelve (uid, huella) o None si el enlace es inválido o expiró."""
+    try:
+        datos = _serializador_recuperar().loads(token, max_age=RECUPERAR_MAX_AGE)
+    except (BadSignature, SignatureExpired):
+        return None
+    if not isinstance(datos, dict) or not isinstance(datos.get("uid"), int):
+        return None
+    return datos["uid"], datos.get("h", "")
+
+
+def huella_coincide(password_hash, huella):
+    return bool(huella) and _huella(password_hash) == huella
+
+
+def validar_password_nueva(password):
+    """Devuelve un mensaje de error o None si la contraseña es aceptable."""
+    if not isinstance(password, str) or len(password) < PASSWORD_LARGO_MINIMO:
+        return f"La contraseña debe tener al menos {PASSWORD_LARGO_MINIMO} caracteres."
+    if len(password) > 128:
+        return "La contraseña es demasiado larga."
+    if password.isdigit() or password.isalpha():
+        return "Usa letras y números en la contraseña."
+    return None

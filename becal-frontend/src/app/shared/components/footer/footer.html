@@ -1,1 +1,40 @@
-<p>footer works!</p>
+<footer class="pie">
+  <div class="pie-contenido">
+
+    <div class="pie-marca">
+      <span class="pie-logo">Bel-Aaktun</span>
+      <p>{{ 'pie.lema' | t }}</p>
+      <a class="btn btn-whatsapp btn-sm" [href]="'https://wa.me/' + contacto.whatsapp" target="_blank" rel="noopener">
+        💬 {{ 'pie.whatsapp' | t }}
+      </a>
+    </div>
+
+    <nav class="pie-columna" aria-label="Explora">
+      <h3>{{ 'pie.explora' | t }}</h3>
+      <a routerLink="/">{{ 'nav.inicio' | t }}</a>
+      <a routerLink="/" fragment="tradicion">{{ 'nav.tradicion' | t }}</a>
+      <a routerLink="/catalogo">{{ 'nav.catalogo' | t }}</a>
+      <a routerLink="/cuevas-mapa">{{ 'nav.mapa' | t }}</a>
+    </nav>
+
+    <nav class="pie-columna" aria-label="Visitantes">
+      <h3>{{ 'pie.visitantes' | t }}</h3>
+      <a routerLink="/foro-talleres">{{ 'nav.foro' | t }}</a>
+      <a routerLink="/seguimiento">{{ 'nav.estatus' | t }}</a>
+      <a routerLink="/contacto">{{ 'nav.contacto' | t }}</a>
+      <a routerLink="/login">{{ 'nav.acceso' | t }}</a>
+    </nav>
+
+    <div class="pie-columna">
+      <h3>{{ 'pie.contacto' | t }}</h3>
+      <span>📍 {{ contacto.ubicacion }}</span>
+      <a [href]="'mailto:' + contacto.correo">✉️ {{ contacto.correo }}</a>
+      <a [href]="'https://wa.me/' + contacto.whatsapp" target="_blank" rel="noopener">💬 {{ contacto.whatsappVisible }}</a>
+    </div>
+  </div>
+
+  <div class="pie-legal">
+    <span>© {{ anio }} Bel-Aaktun · {{ 'pie.derechos' | t }}</span>
+    <a routerLink="/privacidad">{{ 'pie.privacidad' | t }}</a>
+  </div>
+</footer>

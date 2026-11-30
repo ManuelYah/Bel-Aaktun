@@ -2,11 +2,13 @@ import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ContactoService } from '../../core/services/contacto.service';
+import { TPipe } from '../../shared/i18n/t.pipe';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-contacto',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TPipe, RouterLink],
   templateUrl: './contacto.html',
   styleUrls: ['./contacto.css']
 })

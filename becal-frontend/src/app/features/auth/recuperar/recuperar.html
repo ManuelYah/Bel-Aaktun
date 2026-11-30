@@ -1,0 +1,54 @@
+<div class="fondo-modulo fondo-login login-container">
+  <div class="login-card anim-pop">
+    <div class="brand-header">
+      <span class="brand-icono" aria-hidden="true">🔑</span>
+      @if (modo === 'solicitar') {
+        <h2>Recupera tu acceso</h2>
+        <p>Te enviaremos un enlace a tu correo para crear una contraseña nueva.</p>
+      } @else {
+        <h2>Nueva contraseña</h2>
+        <p>Usa al menos 8 caracteres, con letras y números.</p>
+      }
+    </div>
+
+    @if (error()) {
+      <div class="alert-danger" role="alert">{{ error() }}</div>
+    }
+    @if (exito()) {
+      <div class="alert-success anim-pop" role="status">{{ exito() }}</div>
+    }
+
+    @if (modo === 'solicitar' && !exito()) {
+      <form (ngSubmit)="solicitar()">
+        <div class="form-group">
+          <label for="rec-email">Correo de tu cuenta</label>
+          <input id="rec-email" type="email" name="email" [(ngModel)]="email" placeholder="artesano@belaaktun.com" autocomplete="email" required>
+        </div>
+        <button type="submit" class="btn btn-terracota btn-bloque btn-lg" [disabled]="enviando()">
+          {{ enviando() ? 'Enviando...' : 'Enviar enlace' }}
+        </button>
+      </form>
+    }
+
+    @if (modo === 'restablecer' && token && !exito()) {
+      <form (ngSubmit)="restablecer()">
+        <div class="form-group">
+          <label for="rec-pass">Contraseña nueva</label>
+          <input id="rec-pass" type="password" name="password" [(ngModel)]="password" autocomplete="new-password" minlength="8" required>
+        </div>
+        <div class="form-group">
+          <label for="rec-pass2">Repite la contraseña</label>
+          <input id="rec-pass2" type="password" name="confirmacion" [(ngModel)]="confirmacion" autocomplete="new-password" minlength="8" required>
+        </div>
+        <button type="submit" class="btn btn-terracota btn-bloque btn-lg" [disabled]="enviando()">
+          {{ enviando() ? 'Guardando...' : 'Guardar contraseña' }}
+        </button>
+      </form>
+    }
+
+    @if (modo === 'restablecer' && (!token || error())) {
+      <a routerLink="/recuperar" class="volver">Solicitar un enlace nuevo</a>
+    }
+    <a routerLink="/login" class="volver">← Volver a iniciar sesión</a>
+  </div>
+</div>

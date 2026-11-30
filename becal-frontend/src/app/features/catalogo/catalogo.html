@@ -1,9 +1,9 @@
 <div class="fondo-modulo fondo-catalogo">
 
   <header class="encabezado-modulo">
-    <span class="etiqueta">✦ Hecho a mano en Bécal</span>
-    <h1>Catálogo de <em>Artesanías</em></h1>
-    <p>Sombreros, bolsas y piezas de jipi tejidas en las cuevas de nuestros artesanos. Aparta la tuya y recógela directamente en el taller.</p>
+    <span class="etiqueta">{{ 'cat.tag' | t }}</span>
+    <h1>{{ 'cat.t1' | t }} <em>{{ 'cat.t2' | t }}</em></h1>
+    <p>{{ 'cat.desc' | t }}</p>
   </header>
 
   <div class="superficie catalogo-container">
@@ -45,10 +45,10 @@
     </div>
 
     <div class="acciones-barra-superior">
-      <span class="conteo" *ngIf="!cargando">{{ filteredArtesanias.length }} pieza(s)</span>
+      <span class="conteo" *ngIf="!cargando">{{ filteredArtesanias.length }} {{ 'cat.piezas' | t }}</span>
       <div class="acciones-derecha">
-        <button type="button" class="btn btn-claro btn-sm" (click)="limpiarFiltros()">↺ Limpiar filtros</button>
-        <button type="button" class="btn btn-terracota btn-sm" (click)="irAlForo()">💬 Ver Foro de Reseñas</button>
+        <button type="button" class="btn btn-claro btn-sm" (click)="limpiarFiltros()">{{ 'cat.limpiar' | t }}</button>
+        <button type="button" class="btn btn-terracota btn-sm" (click)="irAlForo()">{{ 'cat.verForo' | t }}</button>
       </div>
     </div>
 
@@ -110,7 +110,7 @@
 
           <div class="card-footer">
             <span class="precio">${{ (item.precio || 0) | number:'1.2-2' }} <small>MXN</small></span>
-            <button type="button" class="btn btn-terracota btn-sm" (click)="abrirDetalles(item); $event.stopPropagation()">Ver detalles</button>
+            <button type="button" class="btn btn-terracota btn-sm" (click)="abrirDetalles(item); $event.stopPropagation()">{{ 'cat.detalles' | t }}</button>
           </div>
         </div>
       </div>
@@ -211,9 +211,21 @@
         <input id="ap-cantidad" type="number" [(ngModel)]="formularioApartado.cantidad" name="cantidad" min="1" required>
       </div>
 
+      <!-- Campo trampa para bots: las personas no lo ven -->
+      <div class="campo-trampa" aria-hidden="true">
+        <label for="ap-website">No llenar</label>
+        <input id="ap-website" type="text" name="website" [(ngModel)]="formularioApartado.website" tabindex="-1" autocomplete="off">
+      </div>
+
+      <div *ngIf="errorApartado" class="error-apartado anim-pop" role="alert">{{ errorApartado }}</div>
+
+      <p class="aviso-privacidad">
+        {{ 'comun.aceptoPrivacidad' | t }} <a routerLink="/privacidad" target="_blank">{{ 'pie.privacidad' | t }}</a>.
+      </p>
+
       <div class="modal-actions-right">
         <button type="button" class="btn btn-claro" (click)="cerrarModales()">Cancelar</button>
-        <button type="submit" class="btn btn-verde">Confirmar apartado</button>
+        <button type="submit" class="btn btn-verde" [disabled]="enviandoApartado">{{ enviandoApartado ? 'Enviando...' : 'Confirmar apartado' }}</button>
       </div>
     </form>
   </div>

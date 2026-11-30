@@ -75,6 +75,27 @@
           {{ reservasPendientes }}
         </span>
       </button>
+      <p class="sidebar-label sidebar-label-separado">MI CUENTA</p>
+
+      <button
+        type="button"
+        class="sidebar-link"
+        [class.active]="seccionActiva === 'taller'"
+        [attr.aria-current]="seccionActiva === 'taller' ? 'page' : null"
+        (click)="cambiarSeccion('taller')">
+        <span class="sidebar-icon" aria-hidden="true">⌂</span>
+        <span class="sidebar-link-text">Mi taller</span>
+      </button>
+
+      <button
+        type="button"
+        class="sidebar-link"
+        [class.active]="seccionActiva === 'cuenta'"
+        [attr.aria-current]="seccionActiva === 'cuenta' ? 'page' : null"
+        (click)="cambiarSeccion('cuenta')">
+        <span class="sidebar-icon" aria-hidden="true">⚿</span>
+        <span class="sidebar-link-text">Contraseña</span>
+      </button>
     </nav>
 
     <div class="sidebar-footer">
@@ -373,6 +394,99 @@
     </div>
   </section>
 
+  </ng-container>
+
+  <!-- ========================================== -->
+  <!-- MI TALLER: datos que ven los visitantes    -->
+  <!-- ========================================== -->
+  <ng-container *ngIf="seccionActiva === 'taller'">
+  <section class="dashboard-section">
+    <h2 class="dashboard-title">Datos de mi taller</h2>
+    <p class="texto-ayuda">Esto es lo que ven los visitantes en el mapa, el catálogo y el foro.</p>
+
+    <p *ngIf="cargandoTaller" class="texto-carga">Cargando datos del taller...</p>
+
+    <form *ngIf="tallerForm && !cargandoTaller" (ngSubmit)="guardarTaller()" class="form-grid">
+      <div class="form-group">
+        <label for="t-nombre">Nombre del taller *</label>
+        <input id="t-nombre" type="text" name="nombre_taller" [(ngModel)]="tallerForm.nombre_taller" maxlength="255" required>
+      </div>
+      <div class="form-group">
+        <label for="t-encargado">Artesano a cargo</label>
+        <input id="t-encargado" type="text" name="artesano_encargado" [(ngModel)]="tallerForm.artesano_encargado" maxlength="255">
+      </div>
+      <div class="form-group">
+        <label for="t-horario">Horario de visitas</label>
+        <input id="t-horario" type="text" name="horario" [(ngModel)]="tallerForm.horario" maxlength="80" placeholder="9:00 AM - 7:00 PM">
+      </div>
+      <div class="form-group">
+        <label for="t-whatsapp">WhatsApp (con lada)</label>
+        <input id="t-whatsapp" type="tel" name="telefono_whatsapp" [(ngModel)]="tallerForm.telefono_whatsapp" placeholder="529961234567">
+      </div>
+      <div class="form-group">
+        <label for="t-precio">Precio desde (MXN)</label>
+        <input id="t-precio" type="number" name="precio_promedio" [(ngModel)]="tallerForm.precio_promedio" min="0">
+      </div>
+      <div class="form-group">
+        <label for="t-calidad">Calidad / partidas</label>
+        <input id="t-calidad" type="text" name="calidad_partidas" [(ngModel)]="tallerForm.calidad_partidas" maxlength="100">
+      </div>
+      <div class="form-group">
+        <label for="t-foto">Foto del taller (URL)</label>
+        <input id="t-foto" type="url" name="imagen_url" [(ngModel)]="tallerForm.imagen_url" placeholder="https://...">
+      </div>
+      <div class="form-group">
+        <label for="t-maps">Enlace de Google Maps</label>
+        <input id="t-maps" type="url" name="google_maps_url" [(ngModel)]="tallerForm.google_maps_url" placeholder="https://maps.app.goo.gl/...">
+      </div>
+      <div class="form-group">
+        <label for="t-lat">Latitud (para el mapa)</label>
+        <input id="t-lat" type="number" name="lat" [(ngModel)]="tallerForm.lat" step="any" placeholder="20.4395">
+      </div>
+      <div class="form-group">
+        <label for="t-lng">Longitud (para el mapa)</label>
+        <input id="t-lng" type="number" name="lng" [(ngModel)]="tallerForm.lng" step="any" placeholder="-90.0275">
+      </div>
+
+      <div class="form-acciones-completo">
+        <small class="texto-ayuda">Tip: en Google Maps, mantén presionado tu taller y copia los dos números que aparecen (latitud, longitud).</small>
+        <div *ngIf="mensajeTaller" class="mensaje-form" [class.es-error]="errorTaller">{{ mensajeTaller }}</div>
+        <button type="submit" class="btn-primary" [disabled]="guardandoTaller">
+          {{ guardandoTaller ? 'Guardando...' : 'Guardar cambios' }}
+        </button>
+      </div>
+    </form>
+  </section>
+  </ng-container>
+
+  <!-- ========================================== -->
+  <!-- MI CUENTA: cambiar contraseña               -->
+  <!-- ========================================== -->
+  <ng-container *ngIf="seccionActiva === 'cuenta'">
+  <section class="dashboard-section seccion-angosta">
+    <h2 class="dashboard-title">Cambiar contraseña</h2>
+    <p class="texto-ayuda">Usa al menos 8 caracteres, con letras y números.</p>
+
+    <form (ngSubmit)="cambiarPassword()">
+      <div class="form-group">
+        <label for="pw-actual">Contraseña actual</label>
+        <input id="pw-actual" type="password" name="actual" [(ngModel)]="passwordActual" autocomplete="current-password" required>
+      </div>
+      <div class="form-group">
+        <label for="pw-nueva">Contraseña nueva</label>
+        <input id="pw-nueva" type="password" name="nueva" [(ngModel)]="passwordNueva" autocomplete="new-password" minlength="8" required>
+      </div>
+      <div class="form-group">
+        <label for="pw-confirmar">Repite la contraseña nueva</label>
+        <input id="pw-confirmar" type="password" name="confirmar" [(ngModel)]="passwordConfirmacion" autocomplete="new-password" minlength="8" required>
+      </div>
+
+      <div *ngIf="mensajePassword" class="mensaje-form" [class.es-error]="errorPassword">{{ mensajePassword }}</div>
+      <button type="submit" class="btn-primary" [disabled]="guardandoPassword">
+        {{ guardandoPassword ? 'Guardando...' : 'Actualizar contraseña' }}
+      </button>
+    </form>
+  </section>
   </ng-container>
     </div>
   </main>

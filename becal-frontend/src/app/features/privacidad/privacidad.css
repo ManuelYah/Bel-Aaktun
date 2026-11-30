@@ -1,0 +1,39 @@
+.encabezado-legal,
+.legal {
+  max-width: 860px;
+}
+
+.legal {
+  line-height: 1.7;
+  color: #3f322b;
+}
+
+.legal section + section {
+  margin-top: 1.6rem;
+  padding-top: 1.4rem;
+  border-top: 1px dashed #e3d6c1;
+}
+
+.legal h2 {
+  margin: 0 0 0.6rem;
+  font-size: 1.35rem;
+  color: var(--color-bg-dark);
+}
+
+.legal p {
+  margin: 0 0 0.75rem;
+}
+
+.legal ul {
+  margin: 0 0 0.75rem;
+  padding-left: 1.25rem;
+}
+
+.legal li {
+  margin-bottom: 0.35rem;
+}
+
+.legal a {
+  color: var(--color-accent);
+  font-weight: 600;
+}

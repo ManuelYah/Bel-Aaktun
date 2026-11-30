@@ -1,8 +1,8 @@
 <div class="fondo-modulo fondo-seguimiento seguimiento-wrapper">
   <header class="encabezado-modulo encabezado-centro">
-    <span class="etiqueta">✦ Seguimiento</span>
-    <h1>¿Cómo va tu <em>reserva o apartado</em>?</h1>
-    <p>Ingresa el correo o el celular con el que hiciste tu solicitud. Si quieres ver solo una, agrega su folio (Ej. RES-7 o APT-3).</p>
+    <span class="etiqueta">{{ 'seg.tag' | t }}</span>
+    <h1>{{ 'seg.t1' | t }} <em>{{ 'seg.t2' | t }}</em>?</h1>
+    <p>{{ 'seg.desc' | t }}</p>
   </header>
 
   <div class="superficie seguimiento-card">
@@ -11,7 +11,7 @@
       <input type="text" [(ngModel)]="terminoBusqueda" placeholder="Correo o celular" aria-label="Correo o celular" (keyup.enter)="buscarSeguimiento()">
       <input type="text" class="input-folio" [(ngModel)]="folioBusqueda" placeholder="Folio (opcional)" aria-label="Folio (opcional)" (keyup.enter)="buscarSeguimiento()">
       <button type="button" class="btn btn-terracota" (click)="buscarSeguimiento()" [disabled]="cargando">
-        {{ cargando ? 'Buscando...' : 'Consultar' }}
+        {{ cargando ? 'Buscando...' : ('seg.consultar' | t) }}
       </button>
     </div>
 
@@ -62,6 +62,7 @@
           <option value="pendiente">Pendiente</option>
           <option value="confirmada">Confirmada</option>
           <option value="completado">Completado</option>
+          <option value="cancelada">Cancelada</option>
         </select>
       </div>
     </div>
@@ -173,7 +174,27 @@
       </div>
     </div>
 
+    <div *ngIf="mensajeCancelacion" class="aviso-cancelacion anim-pop" role="status">{{ mensajeCancelacion }}</div>
+
+    <!-- Confirmación antes de cancelar -->
+    <div *ngIf="confirmandoCancelacion" class="confirmar-cancelacion anim-pop">
+      <p>¿Seguro que quieres cancelar tu {{ itemSeleccionado.tipoElemento }} <strong>{{ folioDe(itemSeleccionado) }}</strong>? Avisaremos al taller.</p>
+      <div class="acciones-confirmar">
+        <button type="button" class="btn btn-claro btn-sm" (click)="confirmandoCancelacion = false" [disabled]="cancelando">No, mantenerla</button>
+        <button type="button" class="btn btn-sm btn-peligro" (click)="cancelarSolicitud()" [disabled]="cancelando">
+          {{ cancelando ? 'Cancelando...' : 'Sí, cancelar' }}
+        </button>
+      </div>
+    </div>
+
     <div class="modal-footer">
+      <button
+        *ngIf="sePuedeCancelar(itemSeleccionado) && !confirmandoCancelacion"
+        type="button"
+        class="btn-texto-peligro"
+        (click)="confirmandoCancelacion = true">
+        Cancelar {{ itemSeleccionado.tipoElemento }}
+      </button>
       <button type="button" class="btn btn-terracota" (click)="cerrarDetalle()">Entendido</button>
     </div>
   </div>

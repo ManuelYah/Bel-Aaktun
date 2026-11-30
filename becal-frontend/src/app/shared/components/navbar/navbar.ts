@@ -1,16 +1,19 @@
-import { Component, HostListener, signal } from '@angular/core';
+import { Component, HostListener, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
+import { LanguageService } from '../../../core/services/language.service';
+import { CodigoIdioma } from '../../i18n/textos';
+import { TPipe } from '../../i18n/t.pipe';
 
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, TPipe],
   templateUrl: './navbar.html',
   styleUrl: './navbar.css'
 })
 export class Navbar {
-  currentLang: string = 'ES';
+  readonly idioma = inject(LanguageService);
 
   /** Menú desplegable en tablet/móvil. */
   menuAbierto = signal(false);
@@ -35,9 +38,7 @@ export class Navbar {
     this.menuAbierto.set(false);
   }
 
-  setLanguage(lang: string) {
-    this.currentLang = lang;
-    // Aquí conectaremos luego el LanguageService para cambiar los textos globales
-    console.log('Idioma seleccionado:', lang);
+  cambiarIdioma(evento: Event): void {
+    this.idioma.cambiar((evento.target as HTMLSelectElement).value as CodigoIdioma);
   }
 }

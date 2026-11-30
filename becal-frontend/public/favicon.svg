@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Bel-Aaktun</title>
+  <rect width="64" height="64" rx="16" fill="#1e130c"/>
+  <!-- Sombrero de jipi -->
+  <ellipse cx="32" cy="40" rx="23" ry="7" fill="#e2b13c"/>
+  <path d="M19 39c0-11 5.8-19 13-19s13 8 13 19c-3.8 2-8.2 3-13 3s-9.2-1-13-3z" fill="#f2d48a"/>
+  <path d="M19.6 34.5c3.8 1.9 8 2.8 12.4 2.8s8.6-.9 12.4-2.8l.3 3c-3.9 2-8.3 3-12.7 3s-8.8-1-12.7-3z" fill="#c45b35"/>
+  <path d="M24 26h16M22.5 30h19" stroke="#c99a3a" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>
+</svg>

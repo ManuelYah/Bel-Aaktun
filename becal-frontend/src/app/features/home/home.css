@@ -18,7 +18,7 @@
   position: absolute;
   inset: 0;
   z-index: -2;
-  background: url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR8FJxA5UiqcQwAdlYCsxXzH9lshVP7d5ZRJ93C1qWKpRvqNFqTbcfWiAak&s=10') center/cover no-repeat;
+  background: url('/imagenes/mapa.jpg') center 65%/cover no-repeat;
   animation: fondo-zoom 14s ease-out both;
 }
 

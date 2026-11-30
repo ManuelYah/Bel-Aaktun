@@ -4,8 +4,8 @@ from datetime import datetime
 from flask import Blueprint, current_app, g, jsonify, request
 
 from app.extensions import get_db_connection
-from app.security import ROL_ADMIN, roles_required
-from app.utils import borrar_archivos_de_fotos, url_publica
+from app.security import ROL_ADMIN, ROL_ARTESANO, hash_password, roles_required, validar_password_nueva
+from app.utils import borrar_archivos_de_fotos, email_valido, url_publica
 
 admin_bp = Blueprint("admin_bp", __name__, url_prefix="/api/admin")
 
@@ -389,5 +389,304 @@ def eliminar_mensaje(mensaje_id):
     except Exception:
         conn.rollback()
         return _error_interno("Error al eliminar mensaje")
+    finally:
+        conn.close()
+
+
+# ---------------------------------------------------------------- artesanos
+@admin_bp.route("/artesanos", methods=["GET"])
+@roles_required(ROL_ADMIN)
+def listar_artesanos():
+    """
+    Cuentas de artesanos
+    ---
+    tags:
+      - Administración
+    security:
+      - Bearer: []
+    responses:
+      200:
+        description: Artesanos con el nombre de su taller
+    """
+    conn = get_db_connection(current_app.config)
+    try:
+        with conn.cursor() as cursor:
+            cursor.execute(
+                "SELECT u.id, u.nombre, u.email, u.taller_id, a.nombre_taller "
+                "FROM usuarios u LEFT JOIN artesanias a ON a.id = u.taller_id "
+                "WHERE u.rol = %s ORDER BY u.nombre",
+                (ROL_ARTESANO,),
+            )
+            return jsonify(cursor.fetchall()), 200
+    except Exception:
+        return _error_interno("Error al listar artesanos")
+    finally:
+        conn.close()
+
+
+@admin_bp.route("/artesanos", methods=["POST"])
+@roles_required(ROL_ADMIN)
+def crear_artesano():
+    """
+    Crear la cuenta de un artesano
+    ---
+    tags:
+      - Administración
+    security:
+      - Bearer: []
+    parameters:
+      - in: body
+        name: body
+        required: true
+        schema:
+          type: object
+          required:
+            - nombre
+            - email
+            - password
+            - taller_id
+          properties:
+            nombre:
+              type: string
+            email:
+              type: string
+            password:
+              type: string
+            taller_id:
+              type: integer
+    responses:
+      201:
+        description: Cuenta creada
+      400:
+        description: Datos inválidos
+      409:
+        description: El correo ya está registrado
+    """
+    data = request.get_json(silent=True) or {}
+    nombre = (data.get("nombre") or "").strip()
+    email = (data.get("email") or "").strip().lower()
+    password = data.get("password") or ""
+    if not 2 <= len(nombre) <= 100:
+        return jsonify({"error": "Escribe el nombre del artesano."}), 400
+    if not email_valido(email):
+        return jsonify({"error": "El correo no es válido."}), 400
+    error = validar_password_nueva(password)
+    if error:
+        return jsonify({"error": error}), 400
+    try:
+        taller_id = int(data.get("taller_id"))
+    except (TypeError, ValueError):
+        return jsonify({"error": "Selecciona el taller del artesano."}), 400
+
+    conn = get_db_connection(current_app.config)
+    try:
+        with conn.cursor() as cursor:
+            cursor.execute("SELECT id FROM artesanias WHERE id = %s", (taller_id,))
+            if not cursor.fetchone():
+                return jsonify({"error": "El taller no existe."}), 400
+            cursor.execute("SELECT id FROM usuarios WHERE LOWER(email) = %s", (email,))
+            if cursor.fetchone():
+                return jsonify({"error": "Ese correo ya tiene una cuenta."}), 409
+            cursor.execute(
+                "INSERT INTO usuarios (nombre, email, password_hash, taller_id, rol) VALUES (%s, %s, %s, %s, %s)",
+                (nombre, email, hash_password(password), taller_id, ROL_ARTESANO),
+            )
+            nuevo_id = cursor.lastrowid
+        conn.commit()
+        return jsonify({"id": nuevo_id, "nombre": nombre, "email": email, "taller_id": taller_id}), 201
+    except Exception:
+        conn.rollback()
+        return _error_interno("Error al crear artesano")
+    finally:
+        conn.close()
+
+
+@admin_bp.route("/artesanos/<int:usuario_id>/password", methods=["POST"])
+@roles_required(ROL_ADMIN)
+def restablecer_password_artesano(usuario_id):
+    """
+    Asignar una contraseña nueva a un artesano
+    ---
+    tags:
+      - Administración
+    security:
+      - Bearer: []
+    parameters:
+      - name: usuario_id
+        in: path
+        type: integer
+        required: true
+      - in: body
+        name: body
+        required: true
+        schema:
+          type: object
+          required:
+            - password
+          properties:
+            password:
+              type: string
+    responses:
+      200:
+        description: Contraseña actualizada
+      400:
+        description: Contraseña no válida
+      404:
+        description: El artesano no existe
+    """
+    password = (request.get_json(silent=True) or {}).get("password") or ""
+    error = validar_password_nueva(password)
+    if error:
+        return jsonify({"error": error}), 400
+    conn = get_db_connection(current_app.config)
+    try:
+        with conn.cursor() as cursor:
+            cursor.execute("SELECT id FROM usuarios WHERE id = %s AND rol = %s", (usuario_id, ROL_ARTESANO))
+            if not cursor.fetchone():
+                return jsonify({"error": "Artesano no encontrado."}), 404
+            cursor.execute(
+                "UPDATE usuarios SET password_hash = %s WHERE id = %s",
+                (hash_password(password), usuario_id),
+            )
+        conn.commit()
+        return jsonify({"message": "Contraseña actualizada."}), 200
+    except Exception:
+        conn.rollback()
+        return _error_interno("Error al restablecer contraseña de artesano")
+    finally:
+        conn.close()
+
+
+# ---------------------------------------------------------------- todas las solicitudes
+@admin_bp.route("/solicitudes", methods=["GET"])
+@roles_required(ROL_ADMIN)
+def listar_solicitudes():
+    """
+    Reservas y apartados de todos los talleres
+    ---
+    tags:
+      - Administración
+    security:
+      - Bearer: []
+    parameters:
+      - name: tipo
+        in: query
+        type: string
+        enum: [reservas, apartados]
+      - name: taller_id
+        in: query
+        type: integer
+      - name: limit
+        in: query
+        type: integer
+    responses:
+      200:
+        description: Lista ordenada de la más reciente a la más antigua
+    """
+    tipo = (request.args.get("tipo") or "reservas").strip().lower()
+    taller_id = request.args.get("taller_id", type=int)
+    if tipo == "apartados":
+        sql = (
+            "SELECT ap.id, ap.taller_id, a.nombre_taller, ap.nombre_cliente AS nombre, ap.email_cliente AS email, "
+            "ap.telefono_cliente AS telefono, ap.estado, ap.fecha_creacion, ap.cantidad, p.nombre_pieza "
+            "FROM apartados ap LEFT JOIN artesanias a ON a.id = ap.taller_id "
+            "LEFT JOIN productos p ON p.id = ap.producto_id"
+        )
+        alias = "ap"
+    else:
+        sql = (
+            "SELECT r.id, r.taller_id, a.nombre_taller, r.nombre_visitante AS nombre, r.email_visitante AS email, "
+            "r.telefono_visitante AS telefono, r.estado, r.fecha_creacion, r.fecha_reserva, r.hora_reserva, "
+            "r.numero_personas FROM reservas r LEFT JOIN artesanias a ON a.id = r.taller_id"
+        )
+        alias = "r"
+    params = []
+    if taller_id:
+        sql += f" WHERE {alias}.taller_id = %s"
+        params.append(taller_id)
+    sql += f" ORDER BY {alias}.id DESC LIMIT %s"
+    params.append(_limite())
+
+    conn = get_db_connection(current_app.config)
+    try:
+        with conn.cursor() as cursor:
+            cursor.execute(sql, tuple(params))
+            return jsonify(cursor.fetchall()), 200
+    except Exception:
+        return _error_interno("Error al listar solicitudes")
+    finally:
+        conn.close()
+
+
+# ---------------------------------------------------------------- estadísticas
+def _por_estado(cursor, tabla):
+    """Cuenta por estado unificando femenino/masculino (confirmada/confirmado)."""
+    cursor.execute(
+        f"SELECT LOWER(COALESCE(estado, 'pendiente')) AS estado, COUNT(*) AS n FROM {tabla} "
+        "GROUP BY LOWER(COALESCE(estado, 'pendiente'))"
+    )
+    equivalencias = {
+        "confirmado": "confirmada", "cancelado": "cancelada", "rechazado": "rechazada",
+        "completado": "completada", "": "pendiente",
+    }
+    conteo = {}
+    for fila in cursor.fetchall():
+        clave = equivalencias.get(fila["estado"], fila["estado"])
+        conteo[clave] = conteo.get(clave, 0) + int(fila["n"])
+    return {"total": sum(conteo.values()), "por_estado": conteo}
+
+
+@admin_bp.route("/estadisticas", methods=["GET"])
+@roles_required(ROL_ADMIN)
+def estadisticas():
+    """
+    Números generales del sitio
+    ---
+    tags:
+      - Administración
+    security:
+      - Bearer: []
+    responses:
+      200:
+        description: Conteos por estado y totales
+    """
+    conn = get_db_connection(current_app.config)
+    try:
+        with conn.cursor() as cursor:
+            reservas = _por_estado(cursor, "reservas")
+            apartados = _por_estado(cursor, "apartados")
+            cursor.execute(
+                "SELECT COALESCE(SUM(numero_personas), 0) AS n FROM reservas "
+                "WHERE LOWER(COALESCE(estado, '')) IN ('confirmada', 'confirmado')"
+            )
+            visitantes = int(cursor.fetchone()["n"] or 0)
+            cursor.execute("SELECT COUNT(*) AS n FROM productos")
+            productos = int(cursor.fetchone()["n"])
+            cursor.execute("SELECT COUNT(*) AS n FROM artesanias")
+            talleres = int(cursor.fetchone()["n"])
+            cursor.execute(
+                "SELECT COUNT(*) AS n, AVG(calificacion) AS promedio FROM comentarios_taller WHERE estado = 'APROBADO'"
+            )
+            resenas = cursor.fetchone()
+            cursor.execute(
+                "SELECT a.id, a.nombre_taller, COUNT(r.id) AS reservas FROM artesanias a "
+                "LEFT JOIN reservas r ON r.taller_id = a.id GROUP BY a.id, a.nombre_taller "
+                "ORDER BY COUNT(r.id) DESC, a.id LIMIT 5"
+            )
+            top = cursor.fetchall()
+        return jsonify({
+            "reservas": reservas,
+            "apartados": apartados,
+            "visitantes_confirmados": visitantes,
+            "productos": productos,
+            "talleres": talleres,
+            "resenas_aprobadas": int(resenas["n"] or 0),
+            "calificacion_promedio": round(float(resenas["promedio"] or 0), 1),
+            "talleres_mas_reservados": [
+                {"id": f["id"], "nombre_taller": f["nombre_taller"], "reservas": int(f["reservas"])} for f in top
+            ],
+        }), 200
+    except Exception:
+        return _error_interno("Error en estadísticas")
     finally:
         conn.close()

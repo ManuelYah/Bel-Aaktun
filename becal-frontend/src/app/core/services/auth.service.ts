@@ -34,6 +34,21 @@ export class AuthService {
     );
   }
 
+  /** Cambia la contraseña de la sesión actual. */
+  cambiarPassword(actual: string, nueva: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.apiUrl}/auth/password`, { actual, nueva });
+  }
+
+  /** Envía por correo el enlace para crear una contraseña nueva. */
+  solicitarRecuperacion(email: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.apiUrl}/auth/recuperar`, { email });
+  }
+
+  /** Crea la contraseña nueva con el token del enlace. */
+  restablecerPassword(token: string, password: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.apiUrl}/auth/restablecer`, { token, password });
+  }
+
   logout(): void {
     localStorage.removeItem(CLAVE_TOKEN);
     localStorage.removeItem(CLAVE_EXPIRA);

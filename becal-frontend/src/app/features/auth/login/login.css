@@ -93,6 +93,30 @@
   animation: pop 0.4s var(--rebote) both;
 }
 
+.alert-success {
+  margin-bottom: 1rem;
+  padding: 0.8rem 1rem;
+  border-radius: var(--radio-sm);
+  background: #e4efe7;
+  color: #274433;
+  border: 1px solid #c6dccd;
+  font-weight: 600;
+}
+
+.olvide {
+  display: block;
+  margin: -0.4rem 0 1.1rem;
+  text-align: right;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.olvide:hover {
+  text-decoration: underline;
+}
+
 .volver {
   display: block;
   margin-top: 1.25rem;

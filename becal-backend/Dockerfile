@@ -11,7 +11,7 @@ COPY . .
 
 # Usuario sin privilegios; las fotos subidas se guardan en app/static/uploads
 RUN useradd --create-home appuser \
-    && mkdir -p /app/app/static/uploads/comentarios \
+    && mkdir -p /app/app/static/uploads/comentarios /app/app/static/uploads/productos \
     && chown -R appuser:appuser /app
 USER appuser
 

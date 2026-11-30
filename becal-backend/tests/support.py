@@ -84,7 +84,8 @@ ESQUEMA = """
 CREATE TABLE usuarios (id INTEGER PRIMARY KEY AUTOINCREMENT, nombre TEXT, email TEXT UNIQUE,
   password_hash TEXT, taller_id INTEGER, rol TEXT NOT NULL DEFAULT 'ARTESANO', created_at TEXT DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE artesanias (id INTEGER PRIMARY KEY, nombre_taller TEXT, artesano_encargado TEXT, calidad_partidas TEXT,
-  precio_promedio REAL, telefono_whatsapp TEXT, google_maps_url TEXT, imagen_url TEXT);
+  precio_promedio REAL, telefono_whatsapp TEXT, google_maps_url TEXT, imagen_url TEXT,
+  horario TEXT, lat REAL, lng REAL);
 CREATE TABLE productos (id INTEGER PRIMARY KEY AUTOINCREMENT, artesano_id INTEGER, nombre_pieza TEXT,
   descripcion TEXT, precio REAL, calidad TEXT, imagenes TEXT);
 CREATE TABLE reservas (id INTEGER PRIMARY KEY AUTOINCREMENT, taller_id INTEGER, nombre_visitante TEXT,

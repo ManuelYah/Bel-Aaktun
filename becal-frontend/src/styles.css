@@ -297,6 +297,29 @@ h1, h2, h3, h4, .brand-title {
 }
 
 /* =====================================================================
+   FORMULARIOS: campo trampa anti-bots y aviso de privacidad
+   ===================================================================== */
+/* Fuera de la vista (no usar display:none: algunos bots lo detectan) */
+.campo-trampa {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.aviso-privacidad {
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+}
+
+.aviso-privacidad a {
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+/* =====================================================================
    ANIMACIONES
    ===================================================================== */
 @keyframes aparecer {

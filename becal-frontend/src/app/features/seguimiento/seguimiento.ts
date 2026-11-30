@@ -3,11 +3,12 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { SeguimientoService } from '../../core/services/seguimiento.service';
 import { ResultadoSeguimiento } from '../../core/models/seguimiento.model';
+import { TPipe } from '../../shared/i18n/t.pipe';
 
 @Component({
   selector: 'app-seguimiento',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TPipe],
   templateUrl: './seguimiento.html',
   styleUrls: ['./seguimiento.css']
 })
@@ -20,6 +21,9 @@ export class Seguimiento {
 
   // Modal de Detalle
   itemSeleccionado: any = null;
+  confirmandoCancelacion = false;
+  cancelando = false;
+  mensajeCancelacion = '';
 
   // Filtros y Paginación
   filtroTipo: 'todos' | 'reservas' | 'apartados' = 'todos';
@@ -62,12 +66,51 @@ export class Seguimiento {
 
   abrirDetalle(item: any): void {
     this.itemSeleccionado = item;
+    this.confirmandoCancelacion = false;
+    this.mensajeCancelacion = '';
     this.cdr.detectChanges();
   }
 
   cerrarDetalle(): void {
     this.itemSeleccionado = null;
+    this.confirmandoCancelacion = false;
     this.cdr.detectChanges();
+  }
+
+  /** Folio legible de un resultado, ej. RES-007. */
+  folioDe(item: any): string {
+    const prefijo = item.tipoElemento === 'reserva' ? 'RES' : 'APT';
+    return `${prefijo}-${String(item.data.id).padStart(3, '0')}`;
+  }
+
+  /** Se puede cancelar mientras siga pendiente o confirmada. */
+  sePuedeCancelar(item: any): boolean {
+    const estado = (item?.data?.estado || '').toLowerCase();
+    return !['cancelada', 'cancelado', 'rechazada', 'rechazado', 'completada', 'completado'].includes(estado);
+  }
+
+  cancelarSolicitud(): void {
+    const item = this.itemSeleccionado;
+    if (!item) return;
+    this.cancelando = true;
+    this.mensajeCancelacion = '';
+    this.cdr.detectChanges();
+
+    this.seguimientoService.cancelar(this.folioDe(item), this.terminoBusqueda).subscribe({
+      next: (res) => {
+        item.data.estado = res.estado;
+        item.data.respuesta_artesano = 'Cancelada por el visitante.';
+        this.cancelando = false;
+        this.confirmandoCancelacion = false;
+        this.mensajeCancelacion = res.message;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.cancelando = false;
+        this.mensajeCancelacion = err.error?.error || 'No se pudo cancelar. Intenta de nuevo.';
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   get talleresDisponibles(): string[] {

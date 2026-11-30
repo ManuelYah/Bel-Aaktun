@@ -2,6 +2,8 @@ import re
 
 from flask import Blueprint, request, jsonify, current_app
 from app.extensions import get_db_connection
+from app.models import generar_folio
+from app.notificaciones import avisar_artesano
 
 seguimiento_bp = Blueprint('seguimiento_bp', __name__)
 
@@ -142,3 +144,92 @@ def consultar_seguimiento():
     finally:
         if conn:
             conn.close()
+
+
+# Estados en los que el visitante ya no puede cancelar.
+_ESTADOS_FINALES = ('cancelada', 'cancelado', 'rechazada', 'rechazado', 'completada', 'completado')
+_TABLAS = {
+    'RES': ('reservas', 'email_visitante', 'telefono_visitante', 'nombre_visitante', 'reserva'),
+    'APT': ('apartados', 'email_cliente', 'telefono_cliente', 'nombre_cliente', 'apartado'),
+}
+
+
+@seguimiento_bp.route('/seguimiento/cancelar', methods=['POST'])
+def cancelar_solicitud():
+    """
+    El visitante cancela su reserva o apartado
+    ---
+    tags:
+      - Seguimiento
+    consumes:
+      - application/json
+    parameters:
+      - in: body
+        name: body
+        required: true
+        schema:
+          type: object
+          required:
+            - folio
+            - contacto
+          properties:
+            folio:
+              type: string
+              example: "RES-7"
+            contacto:
+              type: string
+              description: Correo o teléfono con el que se hizo la solicitud
+    responses:
+      200:
+        description: Solicitud cancelada (se avisa al artesano)
+      400:
+        description: Folio inválido o la solicitud ya no se puede cancelar
+      404:
+        description: No existe una solicitud con ese folio y contacto
+    """
+    data = request.get_json(silent=True) or {}
+    folio = _interpretar_folio(data.get('folio'))
+    contacto = (data.get('contacto') or '').strip()
+    if not folio or not contacto:
+        return jsonify({'error': 'Indica el folio y el correo o teléfono de la solicitud.'}), 400
+
+    prefijo, solicitud_id = folio
+    tabla, col_email, col_tel, col_nombre, tipo = _TABLAS[prefijo]
+    correo = contacto.lower()
+    digitos = re.sub(r'\D', '', contacto)
+    digitos = digitos if len(digitos) >= 7 else '__sin_telefono__'
+
+    conn = get_db_connection(current_app.config)
+    try:
+        with conn.cursor() as cursor:
+            cursor.execute(
+                f"SELECT id, taller_id, estado, {col_nombre} AS nombre FROM {tabla} "
+                f"WHERE id = %s AND (LOWER({col_email}) = %s OR {_TEL_SQL.format(col=col_tel)} = %s)",
+                (solicitud_id, correo, digitos),
+            )
+            fila = cursor.fetchone()
+            if not fila:
+                return jsonify({'error': 'No encontramos esa solicitud con el contacto indicado.'}), 404
+            if (fila.get('estado') or '').strip().lower() in _ESTADOS_FINALES:
+                return jsonify({'error': f'Esta {tipo} ya está {fila["estado"].lower()} y no se puede cancelar.'}), 400
+
+            nuevo = 'Cancelada' if prefijo == 'RES' else 'Cancelado'
+            cursor.execute(
+                f"UPDATE {tabla} SET estado = %s, respuesta_artesano = %s WHERE id = %s",
+                (nuevo, 'Cancelada por el visitante.', solicitud_id),
+            )
+            conn.commit()
+            codigo = generar_folio(prefijo, solicitud_id)
+            avisar_artesano(
+                cursor, fila['taller_id'],
+                f"Se canceló la {tipo} {codigo}",
+                f"El visitante canceló su {tipo}:",
+                {'Folio': codigo, 'Visitante': fila.get('nombre')},
+            )
+        return jsonify({'message': f'Tu {tipo} fue cancelada. Avisamos al taller.', 'estado': nuevo}), 200
+    except Exception:
+        conn.rollback()
+        current_app.logger.exception("Error al cancelar solicitud")
+        return jsonify({'error': 'Error interno del servidor'}), 500
+    finally:
+        conn.close()

@@ -16,7 +16,7 @@
       (click)="alternarMenu()"
       [attr.aria-expanded]="menuAbierto()"
       aria-controls="menu-principal"
-      [attr.aria-label]="menuAbierto() ? 'Cerrar menú' : 'Abrir menú'">
+      [attr.aria-label]="(menuAbierto() ? 'nav.cerrar' : 'nav.abrir') | t">
       <span class="barra"></span>
       <span class="barra"></span>
       <span class="barra"></span>
@@ -25,28 +25,34 @@
     <!-- Menú: en escritorio va en línea; en móvil se despliega -->
     <div id="menu-principal" class="menu">
       <ul class="nav-links">
-        <li><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" (click)="cerrarMenu()">Inicio</a></li>
-        <li><a routerLink="/" fragment="tradicion" (click)="cerrarMenu()">Tradición</a></li>
-        <li><a routerLink="/catalogo" routerLinkActive="active" (click)="cerrarMenu()">Catálogo</a></li>
-        <li><a routerLink="/cuevas-mapa" routerLinkActive="active" (click)="cerrarMenu()">Mapa</a></li>
-        <li><a routerLink="/foro-talleres" routerLinkActive="active" (click)="cerrarMenu()">Foro</a></li>
-        <li><a routerLink="/contacto" routerLinkActive="active" (click)="cerrarMenu()">Contacto</a></li>
+        <li><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" (click)="cerrarMenu()">{{ 'nav.inicio' | t }}</a></li>
+        <li><a routerLink="/" fragment="tradicion" (click)="cerrarMenu()">{{ 'nav.tradicion' | t }}</a></li>
+        <li><a routerLink="/catalogo" routerLinkActive="active" (click)="cerrarMenu()">{{ 'nav.catalogo' | t }}</a></li>
+        <li><a routerLink="/cuevas-mapa" routerLinkActive="active" (click)="cerrarMenu()">{{ 'nav.mapa' | t }}</a></li>
+        <li><a routerLink="/foro-talleres" routerLinkActive="active" (click)="cerrarMenu()">{{ 'nav.foro' | t }}</a></li>
+        <li><a routerLink="/contacto" routerLinkActive="active" (click)="cerrarMenu()">{{ 'nav.contacto' | t }}</a></li>
       </ul>
 
       <div class="nav-actions">
         <div class="lang-selector">
-          <select id="language" aria-label="Seleccionar idioma">
-            <option value="es">ES</option>
-            <option value="en">EN</option>
-            <option value="may">MAY</option>
+          <select
+            id="language"
+            [attr.aria-label]="'nav.idioma' | t"
+            [value]="idioma.idioma()"
+            (change)="cambiarIdioma($event)">
+            @for (opcion of idioma.idiomas; track opcion.codigo) {
+              <option [value]="opcion.codigo" [disabled]="!opcion.disponible" [selected]="opcion.codigo === idioma.idioma()">
+                {{ opcion.etiqueta }}{{ opcion.disponible ? '' : ' · ' + ('nav.pronto' | t) }}
+              </option>
+            }
           </select>
           <span class="custom-arrow">⌵</span>
         </div>
 
         <a routerLink="/seguimiento" class="btn btn-fantasma btn-sm btn-nav-estatus" (click)="cerrarMenu()">
-          🔍 Consultar mi estatus
+          🔍 {{ 'nav.estatus' | t }}
         </a>
-        <a routerLink="/login" class="btn btn-terracota btn-sm btn-reservar" (click)="cerrarMenu()">Acceso de artesanos</a>
+        <a routerLink="/login" class="btn btn-terracota btn-sm btn-reservar" (click)="cerrarMenu()">{{ 'nav.acceso' | t }}</a>
       </div>
     </div>
 

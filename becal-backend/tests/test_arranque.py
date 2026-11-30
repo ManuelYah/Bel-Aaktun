@@ -81,11 +81,15 @@ class PruebasDeMigracion(unittest.TestCase):
         self.assertIn("ADD COLUMN rol VARCHAR(20)", ddl)
         self.assertIn("CREATE TABLE IF NOT EXISTS mensajes_contacto", ddl)
         self.assertIn("UPDATE comentario_fotos", ddl)
+        self.assertIn("ALTER TABLE artesanias ADD COLUMN lat", ddl)
+        self.assertIn("ALTER TABLE artesanias ADD COLUMN horario", ddl)
 
     def test_en_una_base_ya_migrada_no_altera_nada(self):
         existentes = {
             ("comentarios_taller", c) for c in ("estado", "motivo_rechazo", "moderado_por", "moderado_en")
-        } | {("usuarios", "rol"), ("comentarios_taller", "idx_comentarios_estado")}
+        } | {("usuarios", "rol"), ("comentarios_taller", "idx_comentarios_estado")} | {
+            ("artesanias", c) for c in ("lat", "lng", "horario")
+        }
         cur = CursorQueRegistra(existentes)
         bootstrap.migrar_esquema(cur, logging.getLogger("p"))
         self.assertFalse([s for s in cur.sentencias if s.startswith("ALTER")])

@@ -4,27 +4,25 @@
   <div class="hero-overlay">
 
     <div class="location-badge">
-      <span class="location-icon">✦</span> BÉCAL, CAMPECHE — MÉXICO
+      <span class="location-icon">✦</span> {{ 'home.ubicacion' | t }}
     </div>
 
     <h1>
-      Bécal: El Arte de <br>
-      <span class="highlight-text">Tejer Bajo la Tierra</span>
+      {{ 'home.titulo1' | t }} <br>
+      <span class="highlight-text">{{ 'home.titulo2' | t }}</span>
     </h1>
 
-    <p class="maya-translation">"Le meeyjil k'ax/páak lu'um"</p>
+    <p class="maya-translation" lang="yua">"Le meeyjil k'ax/páak lu'um"</p>
 
-    <p class="hero-desc">
-       Bienvenido a la cuna del sombrero de Jipi y Palma, descubre nuestra historia y explora nuestras cuevas artesanales.
-    </p>
+    <p class="hero-desc">{{ 'home.desc' | t }}</p>
 
     <div class="hero-actions">
-      <a routerLink="/catalogo" class="btn btn-terracota btn-lg">Explorar Cuevas y Catálogo</a>
-      <a routerLink="/" fragment="tradicion" class="btn btn-fantasma btn-lg">Conocer la Tradición</a>
+      <a routerLink="/catalogo" class="btn btn-terracota btn-lg">{{ 'home.cta1' | t }}</a>
+      <a routerLink="/" fragment="tradicion" class="btn btn-fantasma btn-lg">{{ 'home.cta2' | t }}</a>
     </div>
 
-    <a routerLink="/" fragment="tradicion" class="scroll-indicator" aria-label="Bajar a Nuestra Tradición">
-      <span>EXPLORAR</span>
+    <a routerLink="/" fragment="tradicion" class="scroll-indicator" [attr.aria-label]="'home.cta2' | t">
+      <span>{{ 'home.explorar' | t }}</span>
       <div class="scroll-line"></div>
     </a>
 
@@ -36,83 +34,39 @@
   <div class="tradicion-container">
 
     <div class="section-header" appReveal>
-      <span class="section-tag">✦ PATRIMONIO ARTESANAL MAYA</span>
-      <h2>Nuestra Tradición</h2>
-      <p class="section-desc">
-        Cada sombrero de Jipi Japa nace de un proceso de cinco etapas transmitido de generación en generación desde tiempos prehispánicos. Conócelo de cerca.
-      </p>
+      <span class="section-tag">{{ 'home.tag' | t }}</span>
+      <h2>{{ 'home.tradicion' | t }}</h2>
+      <p class="section-desc">{{ 'home.tradicionDesc' | t }}</p>
     </div>
 
     <div class="procesos-grid">
-
-      <div class="proceso-card" appReveal [revealDelay]="0">
-        <div class="proceso-num">01</div>
-        <div class="proceso-icon">🌿</div>
-        <h3>Cosecha del Jipi</h3>
-        <p class="maya-sub">Joch'ik le xa'an</p>
-        <p class="proceso-desc">
-          Se cortan los cogollos tiernos de la palma de jipi (Carludovica palmata) de entre 80 cm y 1 metro de longitud.
-        </p>
-      </div>
-
-      <div class="proceso-card" appReveal [revealDelay]="110">
-        <div class="proceso-num">02</div>
-        <div class="proceso-icon">✂️</div>
-        <h3>Rayado de Palma</h3>
-        <p class="maya-sub">Xotik le xa'an</p>
-        <p class="proceso-desc">
-          Las hojas se abren y deshilachan con una aguja en tiras muy delgadas. A menor grosor, mayor finura y calidad.
-        </p>
-      </div>
-
-      <div class="proceso-card" appReveal [revealDelay]="220">
-        <div class="proceso-num">03</div>
-        <div class="proceso-icon">☀️</div>
-        <h3>Blanqueado y Secado</h3>
-        <p class="maya-sub">Sákil'kunaj yéetel tikin</p>
-        <p class="proceso-desc">
-          Las fibras se exponen al sol y se ahúman con azufre o hierven para blanquearlas y deshidratarlas adecuadamente.
-        </p>
-      </div>
-
-      <div class="proceso-card" appReveal [revealDelay]="330">
-        <div class="proceso-num">04</div>
-        <div class="proceso-icon">⛰️</div>
-        <h3>Tejido en Cueva</h3>
-        <p class="maya-sub">Tu'ut actun</p>
-        <p class="proceso-desc">
-          El tejido se realiza en cuevas subterráneas húmedas. Usando hormas de madera, toma de 3 días hasta un mes.
-        </p>
-      </div>
-
-      <div class="proceso-card" appReveal [revealDelay]="440">
-        <div class="proceso-num">05</div>
-        <div class="proceso-icon">⭐</div>
-        <h3>Planchado y Acabado</h3>
-        <p class="maya-sub">Pixan u beel</p>
-        <p class="proceso-desc">
-          Se recortan sobrantes y se pasa una piedra lisa sobre la superficie para compactar, pulir y dar la forma final.
-        </p>
-      </div>
-
+      @for (paso of pasos; track paso.num; let i = $index) {
+        <div class="proceso-card" appReveal [revealDelay]="i * 110">
+          <div class="proceso-num">{{ paso.num }}</div>
+          <div class="proceso-icon">{{ paso.icono }}</div>
+          <h3>{{ 'home.p' + (i + 1) | t }}</h3>
+          <p class="maya-sub" lang="yua">{{ paso.maya }}</p>
+          <p class="proceso-desc">{{ 'home.p' + (i + 1) + 'd' | t }}</p>
+        </div>
+      }
     </div>
 
     <!-- Invitación a explorar los módulos -->
     <div class="explora-grid">
       <a routerLink="/catalogo" class="explora-card" appReveal [revealDelay]="0" style="--img: url('/imagenes/catalogo.jpg')">
-        <span class="explora-tag">Catálogo</span>
-        <strong>Piezas tejidas a mano</strong>
-        <span class="explora-cta">Ver artesanías →</span>
+        <span class="explora-tag">{{ 'nav.catalogo' | t }}</span>
+        <strong>{{ 'home.e1' | t }}</strong>
+        <span class="explora-cta">{{ 'home.e1c' | t }}</span>
       </a>
       <a routerLink="/cuevas-mapa" class="explora-card" appReveal [revealDelay]="120" style="--img: url('/imagenes/mapa.jpg')">
-        <span class="explora-tag">Mapa</span>
-        <strong>Visita las cuevas</strong>
-        <span class="explora-cta">Reservar visita →</span>
+        <span class="explora-tag">{{ 'nav.mapa' | t }}</span>
+        <strong>{{ 'home.e2' | t }}</strong>
+        <span class="explora-cta">{{ 'home.e2c' | t }}</span>
       </a>
       <a routerLink="/foro-talleres" class="explora-card" appReveal [revealDelay]="240" style="--img: url('/imagenes/login.jpg')">
-        <span class="explora-tag">Foro</span>
-        <strong>Experiencias de viajeros</strong>
-        <span class="explora-cta">Leer reseñas →</span>
+        <span class="explora-tag">{{ 'nav.foro' | t }}</span>
+        <strong>{{ 'home.e3' | t }}</strong>
+        <span class="explora-cta">{{ 'home.e3c' | t }}</span>
       </a>
     </div>
 

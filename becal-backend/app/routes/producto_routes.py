@@ -1,10 +1,22 @@
 import json
 from flask import Blueprint, request, jsonify, current_app
 from app.extensions import get_db_connection
+from app.utils import borrar_imagenes_producto, imagenes_publicas, normalizar_imagenes_producto
 from app.security import login_required, puede_gestionar_taller, sin_permiso_sobre_taller, ROL_ADMIN
 from flask import g
 
 producto_bp = Blueprint('producto_bp', __name__)
+
+
+def _rutas_guardadas(fila):
+    """Lista de imágenes guardadas en la fila (columna JSON o texto)."""
+    valor = (fila or {}).get('imagenes')
+    if isinstance(valor, str):
+        try:
+            valor = json.loads(valor)
+        except (TypeError, ValueError):
+            return []
+    return [v for v in (valor or []) if isinstance(v, str)]
 
 
 @producto_bp.route('/productos', methods=['GET', 'POST', 'OPTIONS'])
@@ -94,6 +106,7 @@ def handle_productos():
                             imgs = []
                     elif not imgs:
                         imgs = []
+                    imgs = imagenes_publicas(imgs)
                     row['imagenes'] = imgs
                     row['imagen_url'] = imgs[0] if len(imgs) > 0 else ''
 
@@ -113,7 +126,10 @@ def handle_productos():
             return sin_permiso_sobre_taller()
         try:
             artesano_id = data.get('artesano_id') or data.get('taller_id')
-            imagenes_list = data.get('imagenes', [])
+            try:
+                imagenes_list = normalizar_imagenes_producto(data.get('imagenes', []))
+            except ValueError as err:
+                return jsonify({'error': str(err)}), 400
             imagenes_json = json.dumps(imagenes_list)
 
             conn = get_db_connection(current_app.config)
@@ -181,6 +197,7 @@ def obtener_productos_por_taller(taller_id):
                         imgs = []
                 elif not imgs:
                     imgs = []
+                imgs = imagenes_publicas(imgs)
                 row['imagenes'] = imgs
                 row['imagen_url'] = imgs[0] if len(imgs) > 0 else ''
 
@@ -246,7 +263,7 @@ def gestionar_producto_individual(producto_id):
     conn_check = get_db_connection(current_app.config)
     try:
         with conn_check.cursor() as cursor:
-            cursor.execute("SELECT artesano_id FROM productos WHERE id = %s", (producto_id,))
+            cursor.execute("SELECT artesano_id, imagenes FROM productos WHERE id = %s", (producto_id,))
             fila = cursor.fetchone()
     finally:
         conn_check.close()
@@ -262,6 +279,7 @@ def gestionar_producto_individual(producto_id):
                 cursor.execute("DELETE FROM productos WHERE id = %s", (producto_id,))
                 conn.commit()
             conn.close()
+            borrar_imagenes_producto(_rutas_guardadas(fila))
             return jsonify({'message': 'Producto eliminado'}), 200
         except Exception as e:
             current_app.logger.error("Error al eliminar producto: %s", e)
@@ -270,7 +288,10 @@ def gestionar_producto_individual(producto_id):
     elif request.method == 'PUT':
         data = request.get_json() or {}
         try:
-            imagenes_list = data.get('imagenes', [])
+            try:
+                imagenes_list = normalizar_imagenes_producto(data.get('imagenes', []))
+            except ValueError as err:
+                return jsonify({'error': str(err)}), 400
             imagenes_json = json.dumps(imagenes_list)
 
             conn = get_db_connection(current_app.config)
@@ -290,6 +311,8 @@ def gestionar_producto_individual(producto_id):
                 ))
                 conn.commit()
             conn.close()
+            # Las fotos que se quitaron en la edición ya no ocupan espacio en disco.
+            borrar_imagenes_producto(set(_rutas_guardadas(fila)) - set(imagenes_list))
             return jsonify({'message': 'Producto actualizado con éxito'}), 200
         except Exception as e:
             current_app.logger.error("Error actualizando producto: %s", e)
