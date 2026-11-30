@@ -5,7 +5,7 @@
   color: var(--color-text-dark, #2c1a12);
 }
 
-.admin { max-width: 920px; margin: 0 auto; padding: 7rem 1.25rem 4rem; }
+.admin { max-width: 920px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
 
 .admin-encabezado { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-bottom: 1.75rem; }
 h1 { font-size: 2rem; margin: 0; }
@@ -68,7 +68,7 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid #e2b13c; outli
 .visor-cerrar { color: #fff; }
 
 @media (max-width: 560px) {
-  .admin { padding-top: 6rem; }
+  .admin { padding-top: 1.5rem; }
   .admin-encabezado { flex-direction: column; align-items: flex-start; }
   .pestanas { gap: 1rem; }
 }

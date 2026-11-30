@@ -3,24 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
 import { API_URL } from '../api.config';
-
-export type Rol = 'ADMIN' | 'ARTESANO';
-
-export interface User {
-  id: number;
-  nombre: string;
-  email: string;
-  taller_id?: number | null;
-  rol?: Rol;
-}
-
-export interface AuthResponse {
-  message?: string;
-  token: string;
-  /** Momento en que vence la sesión (segundos desde 1970). */
-  expires_at: number;
-  user: User;
-}
+import { AuthResponse, Credenciales, User } from '../models/usuario.model';
 
 const CLAVE_TOKEN = 'bel_token';
 const CLAVE_USUARIO = 'bel_user';
@@ -39,7 +22,7 @@ export class AuthService {
 
   constructor(private http: HttpClient, private router: Router) {}
 
-  login(credentials: { email: string; password: string }): Observable<AuthResponse> {
+  login(credentials: Credenciales): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.apiUrl}/auth/login`, credentials).pipe(
       tap((response) => {
         localStorage.setItem(CLAVE_TOKEN, response.token);

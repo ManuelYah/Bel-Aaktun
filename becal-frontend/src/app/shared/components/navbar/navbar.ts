@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, HostListener, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 
@@ -11,6 +11,29 @@ import { RouterModule } from '@angular/router';
 })
 export class Navbar {
   currentLang: string = 'ES';
+
+  /** Menú desplegable en tablet/móvil. */
+  menuAbierto = signal(false);
+  /** La barra se vuelve translúcida y con sombra al bajar. */
+  conScroll = signal(false);
+
+  @HostListener('window:scroll')
+  alHacerScroll(): void {
+    this.conScroll.set(window.scrollY > 12);
+  }
+
+  @HostListener('window:keydown.escape')
+  cerrarConEscape(): void {
+    this.cerrarMenu();
+  }
+
+  alternarMenu(): void {
+    this.menuAbierto.update((abierto) => !abierto);
+  }
+
+  cerrarMenu(): void {
+    this.menuAbierto.set(false);
+  }
 
   setLanguage(lang: string) {
     this.currentLang = lang;

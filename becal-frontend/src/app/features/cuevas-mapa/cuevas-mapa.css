@@ -1,149 +1,156 @@
 :host {
   display: block;
-  width: 100%;
-  background-color: #faf8f5;
-  min-height: 100vh;
 }
 
-.cuevas-page-container {
-  padding-top: 130px;
-  padding-bottom: 60px;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding-left: 24px;
-  padding-right: 24px;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-}
-
-/* Header */
+/* --- ENCABEZADO --- */
 .cuevas-header {
-  margin-bottom: 2rem;
-  border-bottom: 1px solid #eee8df;
-  padding-bottom: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1.25rem;
 }
 
-.subtitulo-tag {
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: #a85d32;
-  display: block;
-  margin-bottom: 0.5rem;
+.cuevas-header-texto {
+  max-width: 720px;
 }
 
-.titulo-principal {
-  font-family: 'Georgia', serif;
-  font-size: 2.25rem;
-  font-weight: 700;
-  color: #2b1a11;
-  margin: 0 0 0.5rem 0;
-}
-
-.descripcion {
-  font-size: 0.95rem;
-  color: #6e5e54;
-  margin: 0;
-}
-
-/* Layout Split: Sidebar + Mapa */
+/* --- LAYOUT: LISTA + MAPA --- */
 .cuevas-layout {
   display: grid;
-  grid-template-columns: 360px 1fr;
-  gap: 1.5rem;
-  height: 600px;
+  grid-template-columns: minmax(300px, 380px) 1fr;
+  gap: 1.25rem;
+  height: min(680px, calc(100vh - var(--nav-h) - 3rem));
+  min-height: 520px;
 }
 
-/* Sidebar */
+/* --- LISTA DE CUEVAS --- */
 .sidebar-cuevas {
-  background-color: #ffffff;
-  border: 1px solid #e2dbcf;
-  border-radius: 12px;
-  padding: 1.25rem;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  min-height: 0;
 }
 
 .sidebar-titulo {
-  font-family: 'Georgia', serif;
-  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 0.9rem;
+  font-size: 1.25rem;
   font-weight: 700;
-  color: #23160e;
-  margin: 0 0 1rem 0;
-  padding-bottom: 0.5rem;
-  border-bottom: 1px solid #f0ebe1;
+  color: var(--color-bg-dark);
+}
+
+.contador {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.6rem;
+  height: 1.6rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: #fff;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
 }
 
 .lista-cuevas {
-  overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
-  padding-right: 4px;
+  gap: 0.8rem;
+  overflow-y: auto;
+  padding: 0.25rem 0.4rem 0.5rem 0.1rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(196, 91, 53, 0.45) transparent;
 }
 
-/* Item Cueva */
 .item-cueva {
-  padding: 0.85rem;
-  border: 1px solid #eee8df;
-  border-radius: 8px;
-  background-color: #faf8f5;
+  display: grid;
+  grid-template-columns: 78px 1fr;
+  gap: 0.85rem;
+  padding: 0.75rem;
+  border-radius: var(--radio);
+  background: #fff;
+  border: 1.5px solid #efe6d6;
+  box-shadow: var(--sombra-sm);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: translate 0.3s var(--rebote), border-color 0.25s ease, box-shadow 0.3s ease;
 }
 
 .item-cueva:hover {
-  background-color: #f5eedc;
-  border-color: #d8c2a8;
-  transform: translateX(3px);
+  translate: 4px 0;
+  border-color: rgba(196, 91, 53, 0.45);
+  box-shadow: var(--sombra);
+}
+
+.item-cueva.seleccionada {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 4px rgba(196, 91, 53, 0.15), var(--sombra);
+}
+
+.item-foto {
+  width: 78px;
+  height: 78px;
+  border-radius: 14px;
+  object-fit: cover;
+  background: #f1e7d6;
+}
+
+.item-info {
+  min-width: 0;
 }
 
 .item-header {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
-  margin-bottom: 0.35rem;
+  align-items: flex-start;
+  gap: 0.4rem;
 }
 
 .item-header h3 {
-  font-size: 0.925rem;
-  font-weight: 700;
-  color: #2b1a11;
   margin: 0;
-}
-
-.item-header .precio {
-  font-family: 'Georgia', serif;
-  font-size: 0.9rem;
+  font-size: 1rem;
   font-weight: 700;
-  color: #bc5838;
+  line-height: 1.25;
+  color: var(--color-bg-dark);
 }
 
 .encargado {
+  margin: 0.25rem 0;
   font-size: 0.8rem;
-  color: #6e5e54;
-  margin: 0 0 0.5rem 0;
+  color: var(--texto-suave);
 }
 
-.badge {
-  display: inline-block;
-  background-color: #ffffff;
-  color: #8c6332;
-  border: 1px solid #ebd9bf;
-  padding: 0.15rem 0.5rem;
-  border-radius: 12px;
-  font-size: 0.7rem;
-  font-weight: 600;
+.horario {
+  white-space: nowrap;
 }
 
-/* Visor Mapa */
+.precio {
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.acciones-cueva {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  margin-top: 0.65rem;
+}
+
+.acciones-cueva .btn:first-child {
+  flex: 1;
+}
+
+/* --- MAPA --- */
 .mapa-wrapper {
-  width: 100%;
-  height: 100%;
-  border-radius: 12px;
+  position: relative;
+  min-height: 0;
+  border-radius: var(--radio);
   overflow: hidden;
-  border: 1px solid #e2dbcf;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  border: 1px solid var(--borde-suave);
+  box-shadow: var(--sombra-sm);
 }
 
 #mapa-cuevas {
@@ -151,82 +158,31 @@
   height: 100%;
 }
 
-/* Responsive */
-@media (max-width: 868px) {
+/* --- RESPONSIVO --- */
+@media (max-width: 900px) {
   .cuevas-layout {
     grid-template-columns: 1fr;
     height: auto;
   }
 
+  .lista-cuevas {
+    max-height: 420px;
+  }
+
   .mapa-wrapper {
-    height: 450px;
+    height: 60vh;
+    min-height: 360px;
+    order: -1; /* en móvil el mapa va primero */
   }
 }
 
-.btn-reserva-card {
-  width: 100%;
-  margin-top: 10px;
-  background-color: #2e5339;
-  color: #ffffff;
-  border: none;
-  padding: 8px;
-  border-radius: 4px;
-  font-weight: bold;
-  font-size: 0.85rem;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-}
+@media (max-width: 420px) {
+  .item-cueva {
+    grid-template-columns: 1fr;
+  }
 
-.btn-reserva-card:hover {
-  background-color: #213d29;
-}
-
-.cuevas-header {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-}
-
-.cuevas-header-texto {
-  max-width: 720px;
-}
-
-.btn-foro-general {
-  background-color: #fff8f1;
-  color: #9a3412;
-  border: 1.5px solid #c2410c;
-  border-radius: 8px;
-  padding: 0.65rem 1.15rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.btn-foro-general:hover {
-  background-color: #c2410c;
-  color: #ffffff;
-}
-
-.acciones-cueva {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  margin-top: 0.75rem;
-}
-
-.btn-foro-card {
-  background-color: #fdf6ee;
-  color: #7c2d12;
-  border: 1px solid #d6b89c;
-  border-radius: 7px;
-  padding: 0.55rem 0.9rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-
-.btn-foro-card:hover {
-  background-color: #f5e6d3;
+  .item-foto {
+    width: 100%;
+    height: 120px;
+  }
 }

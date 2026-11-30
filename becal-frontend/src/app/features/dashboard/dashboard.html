@@ -1,4 +1,4 @@
-<div class="dashboard-layout">
+<div class="dashboard-layout fondo-modulo fondo-contacto fondo-suave">
 
   <!-- Boton para abrir/cerrar el menu en dispositivos moviles -->
   <button
@@ -381,7 +381,7 @@
 <!-- ========================================== -->
 <!-- MODAL DE RESPUESTA A SOLICITUD DE APARTADO -->
 <!-- ========================================== -->
-<div *ngIf="mostrarModalRespuesta && apartadoSeleccionado" class="modal-overlay">
+<div *ngIf="mostrarModalRespuesta && apartadoSeleccionado" class="modal-overlay anim-fondo">
   <div class="modal-card modal-respuesta">
     <div class="modal-header">
       <h3>{{ accionModal === 'Confirmar' ? 'Confirmar y Responder Apartado' : 'Rechazar / Notificar Estado' }}</h3>
@@ -418,7 +418,7 @@
 <!-- ========================================== -->
 <!-- MODAL DE RESPUESTA A SOLICITUD DE RESERVA  -->
 <!-- ========================================== -->
-<div *ngIf="mostrarModalReserva && reservaSeleccionada" class="modal-overlay">
+<div *ngIf="mostrarModalReserva && reservaSeleccionada" class="modal-overlay anim-fondo">
   <div class="modal-card modal-respuesta">
     <div class="modal-header">
       <h3>{{ accionReservaModal === 'Confirmar' ? 'Confirmar Visita al Taller' : 'Cancelar / Rechazar Visita' }}</h3>

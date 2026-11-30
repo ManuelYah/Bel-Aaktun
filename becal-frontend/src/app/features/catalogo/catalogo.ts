@@ -1,28 +1,27 @@
-import { API_URL } from '../../core/api.config';
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Artesania } from '../../core/models/artesania.model';
-import { ForoService, ResumenCalificacion } from '../../core/services/foro-talleres.service';
-
-interface TallerFiltro {
-  id: number;
-  nombre: string;
-}
+import { OpcionTaller } from '../../core/models/taller.model';
+import { ResumenCalificacion } from '../../core/models/foro.model';
+import { NuevoApartado } from '../../core/models/apartado.model';
+import { ForoService } from '../../core/services/foro-talleres.service';
+import { ProductosService } from '../../core/services/productos.service';
+import { ApartadosService } from '../../core/services/apartados.service';
+import { RevealDirective } from '../../shared/directives/reveal.directive';
 
 @Component({
   selector: 'app-catalogo',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RevealDirective],
   templateUrl: './catalogo.html',
   styleUrls: ['./catalogo.css']
 })
 export class catalogo implements OnInit {
   artesanias: Artesania[] = [];
   filteredArtesanias: Artesania[] = [];
-  talleres: TallerFiltro[] = [];
+  talleres: OpcionTaller[] = [];
   calidadesDisponibles: string[] = [];
   resumenCalificaciones: Record<number, ResumenCalificacion> = {};
   cargando: boolean = true;
@@ -34,7 +33,7 @@ export class catalogo implements OnInit {
   ordenFecha: string = 'recientes';
 
   // Modales
-  productoSeleccionado: any = null;
+  productoSeleccionado: Artesania | null = null;
   mostrarModalDetalles: boolean = false;
   mostrarModalApartado: boolean = false;
 
@@ -46,10 +45,9 @@ export class catalogo implements OnInit {
     cantidad: 1
   };
 
-  private baseUrl = API_URL;
-
   constructor(
-    private http: HttpClient,
+    private productosService: ProductosService,
+    private apartadosService: ApartadosService,
     private cdr: ChangeDetectorRef,
     private foroService: ForoService,
     private router: Router
@@ -76,19 +74,17 @@ export class catalogo implements OnInit {
     });
   }
 
-  getPromedioItem(item: any): number {
-    const tallerId = Number(item?.taller_id ?? item?.artesano_id ?? 0);
-    return Number(this.resumenCalificaciones[tallerId]?.promedio_calificacion ?? 0);
+  getPromedioItem(item: Artesania): number {
+    return Number(this.resumenCalificaciones[item.taller_id]?.promedio_calificacion ?? 0);
   }
 
-  getTotalResenasItem(item: any): number {
-    const tallerId = Number(item?.taller_id ?? item?.artesano_id ?? 0);
-    return Number(this.resumenCalificaciones[tallerId]?.total_resenas ?? 0);
+  getTotalResenasItem(item: Artesania): number {
+    return Number(this.resumenCalificaciones[item.taller_id]?.total_resenas ?? 0);
   }
 
   cargarProductos(): void {
     this.cargando = true;
-    this.http.get<Artesania[]>(`${this.baseUrl}/productos`).subscribe({
+    this.productosService.listar().subscribe({
       next: (data) => {
         this.artesanias = data || [];
         this.extraerTalleresUnicos(this.artesanias);
@@ -106,9 +102,9 @@ export class catalogo implements OnInit {
   }
 
   extraerTalleresUnicos(data: Artesania[]): void {
-    const mapaTalleres = new Map<number, TallerFiltro>();
-    data.forEach((item: any) => {
-      const tallerId = item.taller_id || item.artesano_id;
+    const mapaTalleres = new Map<number, OpcionTaller>();
+    data.forEach((item) => {
+      const tallerId = item.taller_id;
       const nombreTaller = item.nombre_taller || 'Taller Artesanal';
 
       if (tallerId && !mapaTalleres.has(tallerId)) {
@@ -120,8 +116,8 @@ export class catalogo implements OnInit {
 
   extraerCalidadesUnicas(data: Artesania[]): void {
     const mapaCalidades = new Map<string, string>();
-    data.forEach((item: any) => {
-      const calidadRaw = (item.calidad || item.calidad_partidas || '').trim();
+    data.forEach((item) => {
+      const calidadRaw = (item.calidad || '').trim();
       if (calidadRaw) {
         const clave = calidadRaw.toLowerCase();
         if (!mapaCalidades.has(clave)) {
@@ -132,9 +128,8 @@ export class catalogo implements OnInit {
     this.calidadesDisponibles = Array.from(mapaCalidades.values());
   }
 
-  private obtenerPrecioNumero(item: any): number {
-    const raw = item?.precio ?? item?.precio_promedio ?? 0;
-    const num = Number(raw);
+  private obtenerPrecioNumero(item: Artesania): number {
+    const num = Number(item.precio ?? 0);
     return Number.isNaN(num) ? 0 : num;
   }
 
@@ -144,27 +139,27 @@ export class catalogo implements OnInit {
     // 1. Filtrar por Taller
     if (this.tallerSeleccionado !== 'todos') {
       const idTaller = Number(this.tallerSeleccionado);
-      resultado = resultado.filter((item: any) => Number(item.taller_id || item.artesano_id) === idTaller);
+      resultado = resultado.filter((item) => item.taller_id === idTaller);
     }
 
     // 2. Filtrar por Calidad
     if (this.calidadSeleccionada !== 'todas') {
       const objetivo = this.calidadSeleccionada.trim().toLowerCase();
-      resultado = resultado.filter((item: any) => {
-        const calidadItem = (item.calidad || item.calidad_partidas || '').trim().toLowerCase();
+      resultado = resultado.filter((item) => {
+        const calidadItem = (item.calidad || '').trim().toLowerCase();
         return calidadItem === objetivo;
       });
     }
 
     // 3. Ordenar por Precio o por Fecha (sin que se pisen entre sí)
     if (this.ordenPrecio === 'menor_mayor') {
-      resultado.sort((a: any, b: any) => this.obtenerPrecioNumero(a) - this.obtenerPrecioNumero(b));
+      resultado.sort((a, b) => this.obtenerPrecioNumero(a) - this.obtenerPrecioNumero(b));
     } else if (this.ordenPrecio === 'mayor_menor') {
-      resultado.sort((a: any, b: any) => this.obtenerPrecioNumero(b) - this.obtenerPrecioNumero(a));
+      resultado.sort((a, b) => this.obtenerPrecioNumero(b) - this.obtenerPrecioNumero(a));
     } else if (this.ordenFecha === 'antiguos') {
-      resultado.sort((a: any, b: any) => Number(a.id || 0) - Number(b.id || 0));
+      resultado.sort((a, b) => a.id - b.id);
     } else {
-      resultado.sort((a: any, b: any) => Number(b.id || 0) - Number(a.id || 0));
+      resultado.sort((a, b) => b.id - a.id);
     }
 
     this.filteredArtesanias = resultado;
@@ -180,7 +175,7 @@ export class catalogo implements OnInit {
   }
 
   // --- Gestión de Modales ---
-  abrirDetalles(item: any): void {
+  abrirDetalles(item: Artesania): void {
     this.productoSeleccionado = item;
     this.mostrarModalDetalles = true;
     this.cdr.detectChanges();
@@ -210,18 +205,19 @@ export class catalogo implements OnInit {
   }
 
   confirmarApartado(): void {
+    if (!this.productoSeleccionado) return;
     if (!this.formularioApartado.nombre_cliente || !this.formularioApartado.telefono_cliente) {
       alert('Por favor completa los campos requeridos (Nombre y Teléfono).');
       return;
     }
 
-    const payload = {
+    const payload: NuevoApartado = {
       producto_id: this.productoSeleccionado.id,
-      taller_id: this.productoSeleccionado.taller_id || this.productoSeleccionado.artesano_id,
+      taller_id: this.productoSeleccionado.taller_id,
       ...this.formularioApartado
     };
 
-    this.http.post<any>(`${this.baseUrl}/apartados`, payload).subscribe({
+    this.apartadosService.crear(payload).subscribe({
       next: (response) => {
         alert(
           `¡Solicitud de apartado registrada con éxito!\n\n` +

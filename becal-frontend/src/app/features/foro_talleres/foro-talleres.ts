@@ -1,14 +1,11 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ComentarioForo, ForoService } from '../../core/services/foro-talleres.service';
+import { ForoService } from '../../core/services/foro-talleres.service';
+import { ComentarioForo } from '../../core/models/foro.model';
 import { ActivatedRoute } from '@angular/router';
 import { take } from 'rxjs';
-
-interface OpcionTaller {
-  id: number;
-  nombre: string;
-}
+import { OpcionTaller } from '../../core/models/taller.model';
 
 @Component({
   selector: 'app-foro-talleres',

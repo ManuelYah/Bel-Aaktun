@@ -10,15 +10,21 @@ curl -fsSL https://get.docker.com | sh          # instala Docker + Compose
 sudo ufw allow 22 && sudo ufw allow 80 && sudo ufw enable
 git clone <tu-repo> bel-aaktun && cd bel-aaktun
 cp .env.example .env && nano .env
+cp becal-backend/.env.example becal-backend/.env && nano becal-backend/.env
 ```
 
-En `.env` completa como mínimo:
+En `.env` (raíz, lo usa Docker Compose) completa como mínimo:
 - `MYSQL_ROOT_PASSWORD`, `DB_PASSWORD`
+- `E2E_ADMIN_PASSWORD` (mín. 10) y `E2E_ARTESANO_PASSWORD` (mín. 6) para las pruebas
+
+En `becal-backend/.env` (credenciales del backend):
 - `SECRET_KEY` → `python3 -c "import secrets; print(secrets.token_hex(32))"`
 - `ADMIN_EMAIL` y `ADMIN_PASSWORD` (mín. 10 caracteres): el administrador se crea solo al arrancar
-- `E2E_ADMIN_PASSWORD` (mín. 10) y `E2E_ARTESANO_PASSWORD` (mín. 6) para las pruebas
 - `CONTACTO_MAX_POR_HORA=100` mientras pruebas (si no, el límite de 5 mensajes/hora frenará a Selenium)
-- `MAIL_USERNAME`/`MAIL_PASSWORD` solo si quieres correos reales (nueva contraseña de aplicación de Gmail; **revoca la que estaba en el repositorio**). Vacío = no se envían correos.
+- `MAIL_USERNAME`/`MAIL_PASSWORD` solo si quieres correos reales (contraseña de aplicación de Gmail). Vacío = no se envían correos.
+- Los `DB_*` de este archivo solo se usan al correr `python run.py`; en Docker manda el `.env` de la raíz.
+
+La base se crea con `becal-backend/schema.sql` la primera vez que arranca MySQL (volumen vacío).
 
 ## 2. Levantar
 ```bash

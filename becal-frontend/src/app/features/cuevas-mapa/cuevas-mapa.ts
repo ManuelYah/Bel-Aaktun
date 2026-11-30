@@ -1,22 +1,11 @@
-import { Component, AfterViewInit, OnInit, NgZone } from '@angular/core';
+import { Component, AfterViewInit, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import * as L from 'leaflet';
 import { CrearReserva } from '../reserva/reserva'; // Ajusta la ruta si es necesario
 import { Router } from '@angular/router';
-import { ForoService, ResumenCalificacion } from '../../core/services/foro-talleres.service';
-
-interface CuevaTaller {
-  id: number;
-  nombre_taller: string;
-  artesano_encargado: string;
-  precio_promedio: number;
-  telefono_whatsapp: string;
-  google_maps_url: string;
-  imagen_url: string;
-  horario: string;
-  lat: number;
-  lng: number;
-}
+import { ForoService } from '../../core/services/foro-talleres.service';
+import { ResumenCalificacion } from '../../core/models/foro.model';
+import { CuevaTaller } from '../../core/models/taller.model';
 
 @Component({
   selector: 'app-cuevas-mapa',
@@ -28,6 +17,10 @@ interface CuevaTaller {
 export class Cuevasmapa implements OnInit, AfterViewInit {
   private map!: L.Map;
   private markers: L.Marker[] = [];
+  private marcadoresPorId = new Map<number, L.Marker>();
+
+  /** Taller resaltado en la lista (el último que se abrió). */
+  cuevaActivaId: number | null = null;
 
   // Resumen de calificaciones por taller_id desde el foro
   resumenCalificaciones: Record<number, ResumenCalificacion> = {};
@@ -37,7 +30,7 @@ export class Cuevasmapa implements OnInit, AfterViewInit {
   tallerSeleccionado: CuevaTaller | null = null;
 
   constructor(
-    private zone: NgZone,
+    private cdr: ChangeDetectorRef,
     private router: Router,
     private foroService: ForoService
   ) {}
@@ -137,6 +130,7 @@ export class Cuevasmapa implements OnInit, AfterViewInit {
     this.foroService.obtenerResumenCalificaciones().subscribe({
       next: (res) => {
         this.resumenCalificaciones = res || {};
+        this.cdr.markForCheck();
         if (this.map) {
           this.renderMarkers();
         }
@@ -192,6 +186,7 @@ export class Cuevasmapa implements OnInit, AfterViewInit {
   private renderMarkers(): void {
     this.markers.forEach((m) => m.remove());
     this.markers = [];
+    this.marcadoresPorId.clear();
 
     const iconRetinaUrl = 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png';
     const iconUrl = 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png';
@@ -211,50 +206,60 @@ export class Cuevasmapa implements OnInit, AfterViewInit {
       const total = this.getTotalResenas(cueva);
       const promedio = this.getPromedio(cueva).toFixed(1);
       const ratingHtml = total > 0
-        ? `<span style="background:#fff8e6;color:#b45309;border:1px solid #fde68a;padding:1px 6px;border-radius:10px;font-size:0.75rem;font-weight:bold;">★ ${promedio} (${total})</span>`
-        : `<span style="background:#f3f4f6;color:#6b7280;padding:1px 6px;border-radius:10px;font-size:0.72rem;">★ Nuevo</span>`;
+        ? `<span class="pill-rating">★ ${promedio} (${total})</span>`
+        : `<span class="pill-rating sin-resenas">★ Nuevo</span>`;
 
       const popupDiv = document.createElement('div');
       popupDiv.className = 'popup-cueva';
-      popupDiv.style.minWidth = '180px';
-
       popupDiv.innerHTML = `
-        ${cueva.imagen_url ? `<img src="${cueva.imagen_url}" alt="${cueva.nombre_taller}" style="width: 100%; height: 90px; object-fit: cover; border-radius: 4px; margin-bottom: 6px;">` : ''}
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;">
-          <h4 style="font-family: Georgia, serif; margin: 0; color: #2b1a11; font-size: 1rem; font-weight: bold;">${cueva.nombre_taller}</h4>
-          ${ratingHtml}
-        </div>
-        <p style="margin: 0 0 4px 0; color: #6e5e54; font-size: 0.8rem;"><strong>Encargado:</strong> ${cueva.artesano_encargado}</p>
-        <p style="margin: 0 0 4px 0; color: #4a5568; font-size: 0.75rem;"><strong>Horario:</strong> ${cueva.horario}</p>
-        <p style="margin: 0 0 8px 0; color: #bc5838; font-weight: bold; font-size: 0.95rem;">$${cueva.precio_promedio} MXN</p>
-        
-        <div style="display: flex; gap: 4px; flex-direction: column;">
-          <button id="btn-reserva-${cueva.id}" type="button" style="width: 100%; background: #2e5339; color: white; border: none; padding: 6px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.8rem;">
-            📅 Reservar Visita
-          </button>
-          <a href="https://wa.me/${cueva.telefono_whatsapp}" target="_blank" style="text-align: center; background: #25d366; color: white; padding: 5px 8px; border-radius: 4px; text-decoration: none; font-size: 0.75rem; font-weight: bold;">
-            Contactar WhatsApp
-          </a>
+        ${cueva.imagen_url ? `<img src="${cueva.imagen_url}" alt="${cueva.nombre_taller}">` : ''}
+        <div class="popup-cuerpo">
+          <div class="popup-titulo">
+            <h4>${cueva.nombre_taller}</h4>
+            ${ratingHtml}
+          </div>
+          <p><strong>Encargado:</strong> ${cueva.artesano_encargado}</p>
+          <p><strong>Horario:</strong> ${cueva.horario}</p>
+          <p class="popup-precio">Desde $${cueva.precio_promedio} MXN</p>
+          <div class="popup-acciones">
+            <button id="btn-reserva-${cueva.id}" type="button" class="btn btn-verde btn-sm btn-bloque">📅 Reservar visita</button>
+            <a href="https://wa.me/${cueva.telefono_whatsapp}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm btn-bloque">💬 WhatsApp</a>
+          </div>
         </div>
       `;
 
       const marker = L.marker([cueva.lat, cueva.lng], { icon: customIcon })
         .addTo(this.map)
-        .bindPopup(popupDiv);
+        .bindPopup(popupDiv, { maxWidth: 250, minWidth: 230 });
 
       marker.on('popupopen', () => {
+        // Leaflet vive fuera de Angular (y la app no usa zone.js): hay que avisar del cambio.
+        this.cuevaActivaId = cueva.id;
+        this.cdr.markForCheck();
         const btn = document.getElementById(`btn-reserva-${cueva.id}`);
         if (btn) {
           btn.onclick = () => {
-            this.zone.run(() => {
-              this.abrirReserva(cueva);
-            });
+            this.abrirReserva(cueva);
+            this.cdr.markForCheck();
           };
         }
       });
 
       this.markers.push(marker);
+      this.marcadoresPorId.set(cueva.id, marker);
     });
+  }
+
+  /** Clic en la lista: vuela al taller y despliega su tarjeta (popup) en el mapa. */
+  seleccionarCueva(cueva: CuevaTaller): void {
+    this.cuevaActivaId = cueva.id;
+    if (!this.map) return;
+    this.map.flyTo([cueva.lat, cueva.lng], 17, { duration: 1.2 });
+    this.map.once('moveend', () => this.marcadoresPorId.get(cueva.id)?.openPopup());
+    // En móvil la lista va arriba: baja hasta el mapa para ver la tarjeta.
+    if (window.matchMedia('(max-width: 900px)').matches) {
+      document.getElementById('mapa-cuevas')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
   }
 
   centrarEnCueva(lat: number, lng: number): void {

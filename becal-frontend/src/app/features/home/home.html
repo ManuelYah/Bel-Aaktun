@@ -2,47 +2,40 @@
 <!-- Hero Section -->
 <section class="hero-section">
   <div class="hero-overlay">
-    
-    <!-- Recuadro de ubicación con bordes redondeados y fondo translúcido -->
+
     <div class="location-badge">
       <span class="location-icon">✦</span> BÉCAL, CAMPECHE — MÉXICO
     </div>
 
-    <!-- Título con dos colores y fuentes -->
     <h1>
       Bécal: El Arte de <br>
       <span class="highlight-text">Tejer Bajo la Tierra</span>
     </h1>
 
-    <!-- Subtítulo en Maya en cursiva -->
     <p class="maya-translation">"Le meeyjil k'ax/páak lu'um"</p>
 
-    <!-- Descripción principal -->
     <p class="hero-desc">
        Bienvenido a la cuna del sombrero de Jipi y Palma, descubre nuestra historia y explora nuestras cuevas artesanales.
     </p>
 
-    <!-- Botones actualizados -->
     <div class="hero-actions">
-      <a routerLink="/catalogo" class="btn-primary">Explorar Cuevas y Catálogo</a>
-      <a href="#tradicion" class="btn-secondary">Conocer la Tradición</a>
+      <a routerLink="/catalogo" class="btn btn-terracota btn-lg">Explorar Cuevas y Catálogo</a>
+      <a routerLink="/" fragment="tradicion" class="btn btn-fantasma btn-lg">Conocer la Tradición</a>
     </div>
 
-    <!-- Indicador de desplazamiento al pie del hero -->
-    <div class="scroll-indicator">
+    <a routerLink="/" fragment="tradicion" class="scroll-indicator" aria-label="Bajar a Nuestra Tradición">
       <span>EXPLORAR</span>
       <div class="scroll-line"></div>
-    </div>
+    </a>
 
   </div>
 </section>
 
-  <!-- Sección Nuestra Tradición con id="tradicion" para el enlace suave -->
+<!-- Sección Nuestra Tradición -->
 <section id="tradicion" class="tradicion-section">
   <div class="tradicion-container">
-    
-    <!-- Encabezado de la sección -->
-    <div class="section-header">
+
+    <div class="section-header" appReveal>
       <span class="section-tag">✦ PATRIMONIO ARTESANAL MAYA</span>
       <h2>Nuestra Tradición</h2>
       <p class="section-desc">
@@ -50,11 +43,9 @@
       </p>
     </div>
 
-    <!-- Rejilla de 5 columnas / etapas de elaboración -->
     <div class="procesos-grid">
-      
-      <!-- Paso 01 -->
-      <div class="proceso-card">
+
+      <div class="proceso-card" appReveal [revealDelay]="0">
         <div class="proceso-num">01</div>
         <div class="proceso-icon">🌿</div>
         <h3>Cosecha del Jipi</h3>
@@ -64,8 +55,7 @@
         </p>
       </div>
 
-      <!-- Paso 02 -->
-      <div class="proceso-card highlight-card">
+      <div class="proceso-card" appReveal [revealDelay]="110">
         <div class="proceso-num">02</div>
         <div class="proceso-icon">✂️</div>
         <h3>Rayado de Palma</h3>
@@ -75,8 +65,7 @@
         </p>
       </div>
 
-      <!-- Paso 03 -->
-      <div class="proceso-card">
+      <div class="proceso-card" appReveal [revealDelay]="220">
         <div class="proceso-num">03</div>
         <div class="proceso-icon">☀️</div>
         <h3>Blanqueado y Secado</h3>
@@ -86,8 +75,7 @@
         </p>
       </div>
 
-      <!-- Paso 04 -->
-      <div class="proceso-card">
+      <div class="proceso-card" appReveal [revealDelay]="330">
         <div class="proceso-num">04</div>
         <div class="proceso-icon">⛰️</div>
         <h3>Tejido en Cueva</h3>
@@ -97,8 +85,7 @@
         </p>
       </div>
 
-      <!-- Paso 05 -->
-      <div class="proceso-card">
+      <div class="proceso-card" appReveal [revealDelay]="440">
         <div class="proceso-num">05</div>
         <div class="proceso-icon">⭐</div>
         <h3>Planchado y Acabado</h3>
@@ -110,10 +97,29 @@
 
     </div>
 
-    <!-- Pie de sección decorativo -->
-    <div class="tradicion-footer">
+    <!-- Invitación a explorar los módulos -->
+    <div class="explora-grid">
+      <a routerLink="/catalogo" class="explora-card" appReveal [revealDelay]="0" style="--img: url('/imagenes/catalogo.jpg')">
+        <span class="explora-tag">Catálogo</span>
+        <strong>Piezas tejidas a mano</strong>
+        <span class="explora-cta">Ver artesanías →</span>
+      </a>
+      <a routerLink="/cuevas-mapa" class="explora-card" appReveal [revealDelay]="120" style="--img: url('/imagenes/mapa.jpg')">
+        <span class="explora-tag">Mapa</span>
+        <strong>Visita las cuevas</strong>
+        <span class="explora-cta">Reservar visita →</span>
+      </a>
+      <a routerLink="/foro-talleres" class="explora-card" appReveal [revealDelay]="240" style="--img: url('/imagenes/login.jpg')">
+        <span class="explora-tag">Foro</span>
+        <strong>Experiencias de viajeros</strong>
+        <span class="explora-cta">Leer reseñas →</span>
+      </a>
+    </div>
+
+    <div class="tradicion-footer" appReveal>
       <span>BÉCAL · CALKINÍ · CAMPECHE</span>
     </div>
 
   </div>
 </section>
+</div>

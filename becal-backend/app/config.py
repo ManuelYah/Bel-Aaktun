@@ -1,7 +1,32 @@
 import os
 import secrets
+from pathlib import Path
 
 import pymysql
+
+ENV_FILE = Path(__file__).resolve().parent.parent / ".env"   # becal-backend/.env
+
+
+def _cargar_env(ruta=ENV_FILE):
+    """Lee becal-backend/.env (KEY=valor) sin pisar variables ya definidas.
+
+    En Docker el archivo no se copia a la imagen (.dockerignore): las variables
+    llegan por docker-compose (env_file). Las pruebas lo ignoran con BECAL_IGNORAR_ENV=1.
+    """
+    if os.getenv("BECAL_IGNORAR_ENV") == "1" or not ruta.is_file():
+        return
+    for linea in ruta.read_text(encoding="utf-8-sig").splitlines():
+        linea = linea.strip()
+        if not linea or linea.startswith("#") or "=" not in linea:
+            continue
+        clave, valor = linea.split("=", 1)
+        clave, valor = clave.strip(), valor.strip()
+        if len(valor) >= 2 and valor[0] == valor[-1] and valor[0] in "'\"":
+            valor = valor[1:-1]
+        os.environ.setdefault(clave, valor)
+
+
+_cargar_env()
 
 
 def _env_bool(nombre, defecto=False):
@@ -30,6 +55,8 @@ class Config:
     # se genera una al arrancar y las sesiones se cierran en cada reinicio.
     SECRET_KEY = os.getenv("SECRET_KEY") or secrets.token_hex(32)
     SECRET_KEY_DEFINIDA = bool(os.getenv("SECRET_KEY"))
+    # Solo en desarrollo (FLASK_DEBUG=1) se permite arrancar sin SECRET_KEY.
+    FLASK_DEBUG = _env_bool("FLASK_DEBUG", False)
     TOKEN_MAX_AGE = int(os.getenv("TOKEN_MAX_AGE_SECONDS", 8 * 3600))
     LOGIN_MAX_FALLOS = int(os.getenv("LOGIN_MAX_FALLOS", 10))
     LOGIN_VENTANA_SEGUNDOS = int(os.getenv("LOGIN_VENTANA_SEGUNDOS", 15 * 60))

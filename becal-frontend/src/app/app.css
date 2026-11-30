@@ -1,0 +1,7 @@
+/* El navbar es fijo: el contenido empieza debajo de él en todas las páginas. */
+main {
+  display: block;
+  padding-top: var(--nav-h);
+  min-height: 100vh;
+  box-sizing: border-box;
+}
