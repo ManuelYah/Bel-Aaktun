@@ -80,6 +80,13 @@ class Config:
     # Sin credenciales SMTP no se intenta enviar correo (evita que la petición se cuelgue).
     MAIL_SUPPRESS_SEND = _env_bool("MAIL_SUPPRESS_SEND", not os.getenv("MAIL_USERNAME"))
     CONTACTO_MAX_POR_HORA = int(os.getenv("CONTACTO_MAX_POR_HORA", 5))
+    # Reservas + apartados que puede enviar una misma IP por hora (anti-spam).
+    SOLICITUDES_MAX_POR_HORA = int(os.getenv("SOLICITUDES_MAX_POR_HORA", 10))
+    # Personas que caben en un taller en el mismo día y hora.
+    RESERVA_CUPO_POR_HORARIO = int(os.getenv("RESERVA_CUPO_POR_HORARIO", 15))
+    # Dirección pública del sitio, para los enlaces de los correos
+    # (recuperar contraseña). Vacío = la del servidor que recibe la petición.
+    FRONTEND_URL = (os.getenv("FRONTEND_URL") or "").rstrip("/")
     MAIL_PASSWORD = os.getenv("MAIL_PASSWORD", "")
     MAIL_DEFAULT_SENDER = (
         "Bel-Aaktun Ruta de las Cuevas",

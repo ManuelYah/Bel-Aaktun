@@ -10,6 +10,10 @@ import { Reserva } from '../../core/models/reserva.model';
 import { Apartado } from '../../core/models/apartado.model';
 import { GuardarProductoPayload, Producto } from '../../core/models/producto.model';
 import { CambioEstadoSolicitud } from '../../core/models/solicitud.model';
+import { TalleresService } from '../../core/services/talleres.service';
+import { TallerEditable } from '../../core/models/taller.model';
+
+type SeccionDashboard = 'productos' | 'apartados' | 'reservas' | 'taller' | 'cuenta';
 
 @Component({
   selector: 'app-dashboard',
@@ -23,7 +27,22 @@ export class Dashboard implements OnInit {
   nombreTallerSesion: string = '';
 
   // Navegación reactiva entre las tres secciones del dashboard
-  seccionActiva: 'productos' | 'apartados' | 'reservas' = 'productos';
+  seccionActiva: SeccionDashboard = 'productos';
+
+  // Mi taller
+  tallerForm: TallerEditable | null = null;
+  cargandoTaller = false;
+  guardandoTaller = false;
+  mensajeTaller = '';
+  errorTaller = false;
+
+  // Mi cuenta
+  passwordActual = '';
+  passwordNueva = '';
+  passwordConfirmacion = '';
+  guardandoPassword = false;
+  mensajePassword = '';
+  errorPassword = false;
 
   // Control del sidebar en dispositivos móviles
   menuAbierto: boolean = false;
@@ -44,10 +63,14 @@ export class Dashboard implements OnInit {
 
   // Cambia la sección visible sin recargar la página
   cambiarSeccion(
-    seccion: 'productos' | 'apartados' | 'reservas'
+    seccion: SeccionDashboard
   ): void {
     this.seccionActiva = seccion;
     this.menuAbierto = false;
+    if (seccion === 'taller' && !this.tallerForm) {
+      this.cargarTaller();
+    }
+    this.mensajePassword = '';
   }
 
   // Abre o cierra el menú lateral móvil
@@ -94,6 +117,7 @@ export class Dashboard implements OnInit {
     private reservasService: ReservasService,
     private apartadosService: ApartadosService,
     private productosService: ProductosService,
+    private talleresService: TalleresService,
     private cdr: ChangeDetectorRef,
     private authService: AuthService,
     private router: Router
@@ -117,6 +141,7 @@ export class Dashboard implements OnInit {
       this.cargarReservas();
       this.cargarApartados();
       this.cargarProductos();
+      this.cargarTaller();
     }
   }
 
@@ -389,6 +414,76 @@ export class Dashboard implements OnInit {
 
   trackByIndex(index: number): number {
     return index;
+  }
+
+  // --- MI TALLER ---
+
+  cargarTaller(): void {
+    if (!this.tallerId) return;
+    this.cargandoTaller = true;
+    this.talleresService.obtener(this.tallerId).subscribe({
+      next: (taller) => {
+        const { id, ...editable } = taller;
+        this.tallerForm = editable;
+        this.nombreTallerSesion = taller.nombre_taller || this.nombreTallerSesion;
+        this.cargandoTaller = false;
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.cargandoTaller = false;
+        this.mensajeTaller = 'No se pudieron cargar los datos del taller.';
+        this.errorTaller = true;
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  guardarTaller(): void {
+    if (!this.tallerForm) return;
+    this.guardandoTaller = true;
+    this.mensajeTaller = '';
+    this.talleresService.actualizar(this.tallerId, this.tallerForm).subscribe({
+      next: (taller) => {
+        this.guardandoTaller = false;
+        this.errorTaller = false;
+        this.nombreTallerSesion = taller.nombre_taller;
+        this.mensajeTaller = 'Cambios guardados. Ya se ven en el mapa y el catálogo.';
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.guardandoTaller = false;
+        this.errorTaller = true;
+        this.mensajeTaller = err?.error?.error || 'No se pudieron guardar los cambios.';
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  // --- MI CUENTA ---
+
+  cambiarPassword(): void {
+    this.errorPassword = true;
+    if (this.passwordNueva !== this.passwordConfirmacion) {
+      this.mensajePassword = 'Las contraseñas nuevas no coinciden.';
+      return;
+    }
+    this.guardandoPassword = true;
+    this.mensajePassword = '';
+    this.authService.cambiarPassword(this.passwordActual, this.passwordNueva).subscribe({
+      next: (res) => {
+        this.guardandoPassword = false;
+        this.errorPassword = false;
+        this.mensajePassword = res.message;
+        this.passwordActual = this.passwordNueva = this.passwordConfirmacion = '';
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.guardandoPassword = false;
+        this.errorPassword = true;
+        this.mensajePassword = err?.error?.error || 'No se pudo cambiar la contraseña.';
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   cerrarSesion(): void {

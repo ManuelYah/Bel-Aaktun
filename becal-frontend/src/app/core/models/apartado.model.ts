@@ -19,4 +19,6 @@ export interface NuevoApartado {
   email_cliente: string;
   telefono_cliente: string;
   cantidad: number;
+  /** Campo trampa anti-bots (siempre vacío para las personas). */
+  website?: string;
 }

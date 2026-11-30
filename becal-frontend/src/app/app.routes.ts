@@ -10,6 +10,8 @@ import { Login } from './features/auth/login/login'; // Componente de login
 import { Seguimiento } from './features/seguimiento/seguimiento'; // Componente de seguimiento
 import { ForoTalleres } from './features/foro_talleres/foro-talleres'; // Componente del foro de talleres
 import { Admin } from './features/admin/admin'; // Panel del administrador
+import { Privacidad } from './features/privacidad/privacidad'; // Aviso de privacidad
+import { Recuperar } from './features/auth/recuperar/recuperar'; // Olvidé mi contraseña
 
 export const routes: Routes = [
   { path: '', component: Home }, // Muestra Home al entrar a localhost:4200
@@ -22,6 +24,9 @@ export const routes: Routes = [
   { path: 'login', component: Login }, // Muestra el formulario de login 
   { path: 'seguimiento', component: Seguimiento }, // Muestra el componente de seguimiento
   { path: 'foro-talleres', component: ForoTalleres }, // Muestra el foro de talleres
+  { path: 'privacidad', component: Privacidad, title: 'Aviso de privacidad · Bel-Aaktun' }, // Aviso de privacidad
+  { path: 'recuperar', component: Recuperar, data: { modo: 'solicitar' } }, // Pide el enlace por correo
+  { path: 'restablecer', component: Recuperar, data: { modo: 'restablecer' } }, // Crea la contraseña nueva
   { path: '**', redirectTo: '' }          
   
 ];

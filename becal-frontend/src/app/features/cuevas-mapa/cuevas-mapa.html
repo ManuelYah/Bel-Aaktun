@@ -2,13 +2,13 @@
 
   <header class="encabezado-modulo cuevas-header">
     <div class="cuevas-header-texto">
-      <span class="etiqueta">✦ Ubicaciones tradicionales</span>
-      <h1>Mapa de <em>Cuevas y Talleres</em></h1>
-      <p>Encuentra las cuevas donde se tejen a mano los sombreros de Jipi y Palma en Bécal, y reserva tu visita con el artesano.</p>
+      <span class="etiqueta">{{ 'mapa.tag' | t }}</span>
+      <h1>{{ 'mapa.t1' | t }} <em>{{ 'mapa.t2' | t }}</em></h1>
+      <p>{{ 'mapa.desc' | t }}</p>
     </div>
 
     <button type="button" class="btn btn-dorado" (click)="irAlForo()">
-      💬 Ver Foro de Reseñas
+      {{ 'cat.verForo' | t }}
     </button>
   </header>
 
@@ -16,15 +16,33 @@
 
     <!-- Lista de talleres -->
     <aside class="sidebar-cuevas">
-      <h2 class="sidebar-titulo">Cuevas registradas <span class="contador">{{ cuevas.length }}</span></h2>
+      <h2 class="sidebar-titulo">{{ 'mapa.registradas' | t }} <span class="contador" *ngIf="!cargando">{{ cuevas.length }}</span></h2>
+
       <div class="lista-cuevas">
+        <!-- Esqueletos mientras llegan los talleres -->
+        <ng-container *ngIf="cargando">
+          <div class="item-cueva esqueleto-item" *ngFor="let n of [1, 2, 3, 4]" aria-hidden="true">
+            <div class="esqueleto item-foto"></div>
+            <div>
+              <div class="esqueleto esq-linea"></div>
+              <div class="esqueleto esq-linea corta"></div>
+            </div>
+          </div>
+        </ng-container>
+
+        <div *ngIf="errorCarga" class="error-carga">
+          <p>{{ errorCarga }}</p>
+          <button type="button" class="btn btn-terracota btn-sm" (click)="cargarTalleres()">Reintentar</button>
+        </div>
+
         <div
           *ngFor="let cueva of cuevas; let i = index"
           class="item-cueva anim-entrada"
           [style.--i]="i"
           [class.seleccionada]="cuevaActivaId === cueva.id"
           (click)="seleccionarCueva(cueva)">
-          <img class="item-foto" [src]="cueva.imagen_url" [alt]="cueva.nombre_taller" loading="lazy">
+          <img *ngIf="cueva.imagen_url; else sinFoto" class="item-foto" [src]="cueva.imagen_url" [alt]="cueva.nombre_taller" loading="lazy">
+          <ng-template #sinFoto><div class="item-foto sin-foto">🎩</div></ng-template>
 
           <div class="item-info">
             <div class="item-header">
@@ -38,15 +56,19 @@
               </ng-template>
             </div>
 
-            <p class="encargado">{{ cueva.artesano_encargado }} · <span class="horario">🕘 {{ cueva.horario }}</span></p>
-            <span class="precio">Desde ${{ cueva.precio_promedio }} MXN</span>
+            <p class="encargado">
+              <ng-container *ngIf="cueva.artesano_encargado">{{ cueva.artesano_encargado }}</ng-container>
+              <span class="horario" *ngIf="cueva.horario"> · 🕘 {{ cueva.horario }}</span>
+            </p>
+            <span class="precio" *ngIf="cueva.precio_promedio">{{ 'mapa.desde' | t }} ${{ cueva.precio_promedio }} MXN</span>
+            <span class="sin-ubicacion" *ngIf="!tieneUbicacion(cueva)">📍 Ubicación por confirmar</span>
 
             <div class="acciones-cueva">
               <button type="button" class="btn btn-verde btn-sm" (click)="abrirReserva(cueva); $event.stopPropagation()">
-                📅 Reservar visita
+                {{ 'mapa.reservar' | t }}
               </button>
               <button type="button" class="btn btn-claro btn-sm" (click)="irAlForo(cueva.id); $event.stopPropagation()">
-                💬 Foro
+                {{ 'mapa.foro' | t }}
               </button>
             </div>
           </div>

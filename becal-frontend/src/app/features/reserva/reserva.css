@@ -73,6 +73,67 @@
   font-weight: 600;
 }
 
+.alert-error {
+  margin: 0.75rem 0 0;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radio-sm);
+  background: #fbe5e0;
+  color: #8c2f1b;
+  border: 1px solid #f2c4b8;
+  font-weight: 600;
+}
+
+.ayuda {
+  display: block;
+  margin-top: -0.3rem;
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+}
+
+/* Reserva registrada */
+.exito-reserva {
+  text-align: center;
+  padding: 0.5rem 0 0.25rem;
+}
+
+.exito-icono {
+  font-size: 2.6rem;
+}
+
+.exito-reserva h4 {
+  margin: 0.35rem 0 0.75rem;
+  font-family: var(--font-heading);
+  font-size: 1.6rem;
+  color: var(--color-green);
+}
+
+.exito-reserva p {
+  margin: 0.25rem 0;
+  color: #4f4038;
+  line-height: 1.55;
+}
+
+.exito-folio {
+  display: inline-block;
+  margin: 0.25rem 0 0.75rem;
+  padding: 0.45rem 1.2rem;
+  border-radius: 999px;
+  background: rgba(196, 91, 53, 0.12);
+  color: var(--terracota-oscuro);
+  font-size: 1.5rem;
+  letter-spacing: 0.06em;
+}
+
+.exito-nota {
+  font-size: 0.88rem;
+  margin-bottom: 1.1rem !important;
+}
+
+.exito-nota a {
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
 /* Formulario */
 .form-group {
   display: flex;

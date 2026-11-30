@@ -1,32 +1,23 @@
+// Taller / cueva tal como lo devuelve GET /api/talleres (mapa, foro, panel).
 export interface Taller {
   id: number;
   nombre_taller: string;
-  artesano_encargado: string;
-  calidad_partidas: string;
-  precio_promedio: number;
-  telefono_whatsapp: string;
-  google_maps_url: string;
-  imagen_url: string;
-  promedio_calificacion: number;
-  total_resenas: number;
+  artesano_encargado: string | null;
+  calidad_partidas: string | null;
+  precio_promedio: number | null;
+  telefono_whatsapp: string | null;
+  google_maps_url: string | null;
+  imagen_url: string | null;
+  horario: string | null;
+  lat: number | null;
+  lng: number | null;
 }
 
-// Opción de taller para selectores y filtros (features/catalogo y features/foro_talleres).
+// Campos que el artesano (o el admin) puede editar.
+export type TallerEditable = Partial<Omit<Taller, 'id'>>;
+
+// Opción de taller para selectores y filtros (catálogo, foro, admin).
 export interface OpcionTaller {
   id: number;
   nombre: string;
-}
-
-// Taller ubicado en el mapa de cuevas (features/cuevas-mapa).
-export interface CuevaTaller {
-  id: number;
-  nombre_taller: string;
-  artesano_encargado: string;
-  precio_promedio: number;
-  telefono_whatsapp: string;
-  google_maps_url: string;
-  imagen_url: string;
-  horario: string;
-  lat: number;
-  lng: number;
 }

@@ -1,8 +1,8 @@
 <section class="fondo-modulo fondo-contacto fondo-suave contacto-section">
   <header class="encabezado-modulo">
-    <span class="etiqueta">✦ Estamos para ayudarte</span>
-    <h1>Planea tu <em>visita a Bécal</em></h1>
-    <p>Escríbenos para organizar tu recorrido por las cuevas, preguntar por una pieza o conocer a los artesanos.</p>
+    <span class="etiqueta">{{ 'con.tag' | t }}</span>
+    <h1>{{ 'con.t1' | t }} <em>{{ 'con.t2' | t }}</em></h1>
+    <p>{{ 'con.desc' | t }}</p>
   </header>
 
   <div class="container">
@@ -70,6 +70,10 @@
         @if (error) {
           <div class="aviso aviso-error anim-pop" role="alert">{{ error }}</div>
         }
+
+        <p class="aviso-privacidad">
+          {{ 'comun.aceptoPrivacidad' | t }} <a routerLink="/privacidad" target="_blank">{{ 'pie.privacidad' | t }}</a>.
+        </p>
 
         <div class="form-actions">
           <button type="submit" class="btn btn-terracota btn-bloque btn-enviar" data-testid="contacto-enviar" [disabled]="enviando">

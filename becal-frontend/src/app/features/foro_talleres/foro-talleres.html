@@ -1,17 +1,17 @@
 <section class="fondo-modulo fondo-foro fondo-suave">
   <header class="encabezado-modulo foro-header">
     <div>
-      <span class="etiqueta">✦ Voces de los visitantes</span>
-      <h1>Foro de <em>Experiencias</em></h1>
-      <p>Reseñas de quienes ya visitaron las cuevas y talleres. Toca cualquier reseña para ver los detalles y las fotografías.</p>
+      <span class="etiqueta">{{ 'foro.tag' | t }}</span>
+      <h1>{{ 'foro.t1' | t }} <em>{{ 'foro.t2' | t }}</em></h1>
+      <p>{{ 'foro.desc' | t }}</p>
     </div>
 
     <div class="acciones-principales">
       <button type="button" class="btn btn-terracota" data-testid="foro-nuevo" (click)="abrirFormulario('crear')">
-        ✍️ Dejar comentario
+        {{ 'foro.nuevo' | t }}
       </button>
       <button type="button" class="btn btn-fantasma" (click)="abrirFormulario('editar')">
-        Editar comentario
+        {{ 'foro.editar' | t }}
       </button>
     </div>
   </header>
@@ -151,6 +151,10 @@
           </li>
         </ul>
       </div>
+
+      <p class="aviso-privacidad full-ancho">
+        {{ 'comun.aceptoPrivacidad' | t }} <a routerLink="/privacidad" target="_blank">{{ 'pie.privacidad' | t }}</a>.
+      </p>
 
       <div class="form-acciones full-ancho">
         <button type="button" class="btn btn-claro" (click)="cerrarFormulario()" [disabled]="enviando">

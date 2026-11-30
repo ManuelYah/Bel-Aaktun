@@ -1,0 +1,87 @@
+<div class="fondo-modulo fondo-seguimiento">
+  <header class="encabezado-modulo encabezado-legal">
+    <span class="etiqueta">✦ Tus datos, cuidados</span>
+    <h1>Aviso de <em>privacidad</em></h1>
+    <p>Última actualización: {{ actualizado }}</p>
+  </header>
+
+  <article class="superficie legal">
+    <section>
+      <h2>1. Responsable de tus datos</h2>
+      <p>
+        <strong>{{ contacto.nombre }}</strong>, con domicilio en {{ contacto.ubicacion }}, es responsable del uso y
+        protección de tus datos personales, conforme a la Ley Federal de Protección de Datos Personales en Posesión
+        de los Particulares. Puedes escribirnos a <a [href]="'mailto:' + contacto.correo">{{ contacto.correo }}</a>.
+      </p>
+    </section>
+
+    <section>
+      <h2>2. Qué datos recabamos</h2>
+      <ul>
+        <li><strong>Reservas de visita:</strong> nombre, correo, teléfono, fecha, hora y número de personas.</li>
+        <li><strong>Apartados de piezas:</strong> nombre, correo (opcional), teléfono y cantidad.</li>
+        <li><strong>Formulario de contacto:</strong> nombre, correo y/o teléfono y tu mensaje.</li>
+        <li><strong>Reseñas del foro:</strong> nombre, el correo o teléfono ligado a tu folio, tu calificación, comentario y las fotos que decidas subir.</li>
+        <li><strong>Datos técnicos:</strong> la dirección IP desde la que envías formularios, solo para evitar abusos y envíos automáticos.</li>
+      </ul>
+      <p>No recabamos datos sensibles ni datos de pago: los pagos se hacen directamente en el taller.</p>
+    </section>
+
+    <section>
+      <h2>3. Para qué los usamos</h2>
+      <p>Finalidades necesarias para el servicio que nos pides:</p>
+      <ul>
+        <li>Registrar tu reserva o apartado y enviarte el folio de seguimiento.</li>
+        <li>Compartir tu solicitud con el taller o artesano que elegiste, para que la confirme o rechace y se comunique contigo.</li>
+        <li>Avisarte por correo los cambios de estado de tu solicitud.</li>
+        <li>Responder los mensajes que nos envías.</li>
+        <li>Publicar tu reseña en el foro una vez aprobada (se muestran solo tu calificación, título, comentario y fotos; nunca tu correo ni teléfono).</li>
+        <li>Proteger el sitio contra spam y usos indebidos.</li>
+      </ul>
+      <p>No usamos tus datos para publicidad ni los vendemos.</p>
+    </section>
+
+    <section>
+      <h2>4. Con quién los compartimos</h2>
+      <p>
+        Únicamente con el <strong>taller o artesano</strong> al que diriges tu reserva o apartado, para que pueda
+        atenderte. No los transferimos a otras personas salvo que una autoridad competente lo requiera por ley.
+      </p>
+    </section>
+
+    <section>
+      <h2>5. Tus derechos ARCO</h2>
+      <p>
+        Tienes derecho a <strong>acceder</strong> a tus datos, <strong>rectificarlos</strong>, <strong>cancelarlos</strong>
+        u <strong>oponerte</strong> a su uso, así como a revocar tu consentimiento. Escríbenos a
+        <a [href]="'mailto:' + contacto.correo">{{ contacto.correo }}</a> indicando tu nombre, el folio o correo con el
+        que hiciste tu solicitud y lo que deseas hacer. Te responderemos en un plazo máximo de 20 días hábiles.
+      </p>
+      <p>
+        También puedes cancelar tus reservas y apartados en cualquier momento desde
+        <a routerLink="/seguimiento">Consultar mi estatus</a>.
+      </p>
+    </section>
+
+    <section>
+      <h2>6. Cookies y almacenamiento del navegador</h2>
+      <p>
+        No usamos cookies de rastreo ni de publicidad. El sitio guarda en tu navegador únicamente el idioma que
+        eliges y, si eres artesano o administrador, tu sesión. Puedes borrarlos desde la configuración de tu navegador.
+      </p>
+    </section>
+
+    <section>
+      <h2>7. Cuánto tiempo conservamos tus datos</h2>
+      <p>
+        Mientras sean necesarios para atender tu solicitud y dar seguimiento a reseñas o aclaraciones. Después se
+        eliminan o se conservan solo de forma que no te identifiquen.
+      </p>
+    </section>
+
+    <section>
+      <h2>8. Cambios a este aviso</h2>
+      <p>Cualquier cambio se publicará en esta misma página con su fecha de actualización.</p>
+    </section>
+  </article>
+</div>

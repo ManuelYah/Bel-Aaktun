@@ -3,6 +3,7 @@
     cd becal-backend && python -m unittest discover -s tests -t . -v
 """
 import io
+from datetime import date, timedelta
 import os
 import shutil
 import tempfile
@@ -345,7 +346,7 @@ class PruebasDeAccesoDeArtesanos(PruebaBase):
         self.assertEqual(self.cliente.get("/api/productos").status_code, 200)
         r = self.cliente.post("/api/reservas", json={
             "taller_id": 1, "nombre_visitante": "Eva", "email_visitante": "eva@correo.com",
-            "numero_personas": 2, "fecha_reserva": "2026-12-05", "hora_reserva": "11:00"})
+            "numero_personas": 2, "fecha_reserva": (date.today() + timedelta(days=3)).isoformat(), "hora_reserva": "11:00"})
         self.assertEqual(r.status_code, 201, r.get_json())
         self.assertTrue(r.get_json()["folio"].startswith("RES-"))
 

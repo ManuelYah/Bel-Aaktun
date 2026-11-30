@@ -6,24 +6,20 @@ import { ComentarioForo } from '../../core/models/foro.model';
 import { ActivatedRoute } from '@angular/router';
 import { take } from 'rxjs';
 import { OpcionTaller } from '../../core/models/taller.model';
+import { TalleresService } from '../../core/services/talleres.service';
+import { TPipe } from '../../shared/i18n/t.pipe';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-foro-talleres',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TPipe, RouterLink],
   templateUrl: './foro-talleres.html',
   styleUrls: ['./foro-talleres.css']
 })
 export class ForoTalleres implements OnInit {
-  talleres: OpcionTaller[] = [
-    { id: 1, nombre: 'Artesanias Ricardo Acosta' },
-    { id: 2, nombre: 'Artesania Antonio Acosta' },
-    { id: 3, nombre: 'La casa de los sombreros Jipijapa' },
-    { id: 4, nombre: 'Artesanias HANS' },
-    { id: 5, nombre: 'Artesanias Britos' },
-    { id: 6, nombre: 'Artesanias De Chary' },
-    { id: 7, nombre: 'Artesanias Lool Jipi' }
-  ];
+  /** Talleres para el filtro (vienen de GET /api/talleres). */
+  talleres: OpcionTaller[] = [];
 
   comentarios: ComentarioForo[] = [];
   filtroTallerId: number | null = null;
@@ -50,10 +46,19 @@ export class ForoTalleres implements OnInit {
   constructor(
     private foroService: ForoService,
     private route: ActivatedRoute,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private talleresService: TalleresService
   ) {}
 
   ngOnInit(): void {
+    this.talleresService.opciones().subscribe({
+      next: (opciones) => {
+        this.talleres = opciones;
+        this.cdr.detectChanges();
+      },
+      error: () => console.error('No se pudo cargar la lista de talleres para el filtro.')
+    });
+
     this.route.queryParamMap.pipe(take(1)).subscribe((params) => {
       const idParam = params.get('tallerId');
       this.filtroTallerId = idParam ? Number(idParam) : null;

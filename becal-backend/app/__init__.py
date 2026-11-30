@@ -72,6 +72,7 @@ def create_app(config_overrides=None):
     from app.routes.foro_routes import foro_bp
     from app.routes.contacto_routes import contacto_bp
     from app.routes.admin_routes import admin_bp
+    from app.routes.taller_routes import taller_bp
 
     app.register_blueprint(auth_bp, url_prefix='/api')
     app.register_blueprint(reserva_bp, url_prefix='/api')
@@ -79,6 +80,7 @@ def create_app(config_overrides=None):
     app.register_blueprint(apartado_bp, url_prefix='/api')
     app.register_blueprint(seguimiento_bp, url_prefix='/api')
     app.register_blueprint(contacto_bp, url_prefix='/api')
+    app.register_blueprint(taller_bp, url_prefix='/api')
     app.register_blueprint(admin_bp)
     app.register_blueprint(foro_bp)
 

@@ -2,11 +2,13 @@
 
 Todo es idempotente: se puede ejecutar en cada inicio sin duplicar nada.
 """
+import json
 import time
 
 import pymysql
 
 from app.security import ROL_ADMIN, ROL_ARTESANO, es_hash, hash_password
+from app.utils import normalizar_imagenes_producto
 
 REINTENTOS_CONEXION = 30
 ESPERA_ENTRE_REINTENTOS = 2  # segundos
@@ -107,6 +109,50 @@ def migrar_esquema(cursor, log):
         """
     )
 
+    # 5) Ubicación y horario de los talleres (antes estaban escritos en el frontend).
+    for columna, definicion in (
+        ("lat", "DECIMAL(10,7) NULL"),
+        ("lng", "DECIMAL(10,7) NULL"),
+        ("horario", "VARCHAR(80) NULL"),
+    ):
+        if not _columna_existe(cursor, "artesanias", columna):
+            cursor.execute(f"ALTER TABLE artesanias ADD COLUMN {columna} {definicion}")
+            log.info("Migración: artesanias.%s agregado.", columna)
+    for taller_id, (lat, lng, horario) in UBICACIONES_INICIALES.items():
+        cursor.execute(
+            "UPDATE artesanias SET lat = %s, lng = %s, horario = COALESCE(horario, %s) "
+            "WHERE id = %s AND lat IS NULL",
+            (lat, lng, horario, taller_id),
+        )
+
+
+# Datos que antes vivían en cuevas-mapa.ts; solo se copian si el taller aún no tiene ubicación.
+UBICACIONES_INICIALES = {
+    1: (20.4307358, -90.0273560, "9:00 AM - 7:00 PM"),
+    2: (20.4447904, -90.0316861, "9:00 AM - 8:00 PM"),
+    3: (20.4428501, -90.0275374, "9:00 AM - 8:00 PM"),
+    4: (20.4342042, -90.0279558, "8:00 AM - 9:00 PM"),
+    5: (20.4425577, -90.0317191, "9:00 AM - 7:00 PM"),
+    6: (20.4410566, -90.0199181, "9:00 AM - 8:00 PM"),
+    7: (20.4372313, -90.0271225, "8:00 AM - 8:00 PM"),
+}
+
+
+def migrar_imagenes_de_productos(cursor, root_path, log):
+    """Pasa a archivos las imágenes que aún estén guardadas como base64 en la base."""
+    cursor.execute("SELECT id, imagenes FROM productos WHERE imagenes LIKE %s", ("%data:image%",))
+    filas = cursor.fetchall()
+    for fila in filas:
+        try:
+            imagenes = json.loads(fila["imagenes"]) if isinstance(fila["imagenes"], str) else fila["imagenes"]
+            rutas = normalizar_imagenes_producto(imagenes or [], root_path)
+        except (TypeError, ValueError) as error:
+            log.warning("Producto %s: no se pudieron convertir sus imágenes (%s).", fila["id"], error)
+            continue
+        cursor.execute("UPDATE productos SET imagenes = %s WHERE id = %s", (json.dumps(rutas), fila["id"]))
+    if filas:
+        log.info("Migración: imágenes de %s producto(s) pasadas de base64 a archivos.", len(filas))
+
 
 def proteger_contrasenas(cursor, log):
     """Convierte a hash las contraseñas que aún estén en texto plano."""
@@ -156,6 +202,7 @@ def ejecutar(app):
     try:
         with conn.cursor() as cursor:
             migrar_esquema(cursor, log)
+            migrar_imagenes_de_productos(cursor, app.root_path, log)
             proteger_contrasenas(cursor, log)
             asegurar_administrador(cursor, app.config, log)
         conn.commit()

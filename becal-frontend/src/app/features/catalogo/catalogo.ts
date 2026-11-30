@@ -10,11 +10,13 @@ import { ForoService } from '../../core/services/foro-talleres.service';
 import { ProductosService } from '../../core/services/productos.service';
 import { ApartadosService } from '../../core/services/apartados.service';
 import { RevealDirective } from '../../shared/directives/reveal.directive';
+import { TPipe } from '../../shared/i18n/t.pipe';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-catalogo',
   standalone: true,
-  imports: [CommonModule, FormsModule, RevealDirective],
+  imports: [CommonModule, FormsModule, RevealDirective, TPipe, RouterLink],
   templateUrl: './catalogo.html',
   styleUrls: ['./catalogo.css']
 })
@@ -42,8 +44,11 @@ export class catalogo implements OnInit {
     nombre_cliente: '',
     email_cliente: '',
     telefono_cliente: '',
-    cantidad: 1
+    cantidad: 1,
+    website: '' // campo trampa anti-bots
   };
+  enviandoApartado = false;
+  errorApartado = '';
 
   constructor(
     private productosService: ProductosService,
@@ -200,16 +205,21 @@ export class catalogo implements OnInit {
       nombre_cliente: '',
       email_cliente: '',
       telefono_cliente: '',
-      cantidad: 1
+      cantidad: 1,
+      website: ''
     };
+    this.errorApartado = '';
+    this.enviandoApartado = false;
   }
 
   confirmarApartado(): void {
     if (!this.productoSeleccionado) return;
     if (!this.formularioApartado.nombre_cliente || !this.formularioApartado.telefono_cliente) {
-      alert('Por favor completa los campos requeridos (Nombre y Teléfono).');
+      this.errorApartado = 'Completa tu nombre y teléfono para que el taller pueda contactarte.';
       return;
     }
+    this.errorApartado = '';
+    this.enviandoApartado = true;
 
     const payload: NuevoApartado = {
       producto_id: this.productoSeleccionado.id,
@@ -219,6 +229,7 @@ export class catalogo implements OnInit {
 
     this.apartadosService.crear(payload).subscribe({
       next: (response) => {
+        this.enviandoApartado = false;
         alert(
           `¡Solicitud de apartado registrada con éxito!\n\n` +
           `Número de Folio: ${response.folio}\n\n` +
@@ -229,7 +240,9 @@ export class catalogo implements OnInit {
       },
       error: (err) => {
         console.error('Error al apartar producto:', err);
-        alert('Hubo un error al procesar la solicitud de apartado. Por favor intenta de nuevo.');
+        this.enviandoApartado = false;
+        this.errorApartado = err?.error?.error || 'Hubo un error al procesar la solicitud de apartado. Por favor intenta de nuevo.';
+        this.cdr.detectChanges();
       }
     });
   }

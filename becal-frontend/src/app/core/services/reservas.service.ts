@@ -13,7 +13,7 @@ export class ReservasService {
 
   constructor(private http: HttpClient) {}
 
-  crear(reserva: Reserva): Observable<RespuestaSolicitud> {
+  crear(reserva: Reserva & { website?: string }): Observable<RespuestaSolicitud> {
     return this.http.post<RespuestaSolicitud>(this.apiUrl, reserva);
   }
 

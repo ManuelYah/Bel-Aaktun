@@ -1,9 +1,17 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
+import { FormsModule } from '@angular/forms';
 import { AdminService } from '../../core/services/admin.service';
 import { ProductosService } from '../../core/services/productos.service';
 import { AuthService } from '../../core/services/auth.service';
+import { TalleresService } from '../../core/services/talleres.service';
+import { Taller, TallerEditable } from '../../core/models/taller.model';
 import {
+  ArtesanoAdmin,
+  EstadisticasAdmin,
+  NuevoArtesano,
+  SolicitudAdmin,
+  TipoSolicitud,
   EstadoMensaje,
   EstadoResena,
   FiltroMensaje,
@@ -14,11 +22,12 @@ import {
 } from '../../core/models/admin.model';
 import { Artesania } from '../../core/models/artesania.model';
 
-type Pestana = 'resenas' | 'mensajes' | 'productos';
+type Pestana = 'resenas' | 'mensajes' | 'productos' | 'estadisticas' | 'solicitudes' | 'talleres' | 'artesanos';
 
 @Component({
   selector: 'app-admin',
   standalone: true,
+  imports: [FormsModule],
   templateUrl: './admin.html',
   styleUrl: './admin.css'
 })
@@ -26,6 +35,7 @@ export class Admin implements OnInit {
   private api = inject(AdminService);
   private productosService = inject(ProductosService);
   private auth = inject(AuthService);
+  private talleresService = inject(TalleresService);
 
   usuario = this.auth.currentUser;
 
@@ -47,6 +57,21 @@ export class Admin implements OnInit {
   rechazandoId = signal<number | null>(null);
   motivo = signal('');
   fotoAmpliada = signal<string | null>(null);
+
+  // Pestañas nuevas
+  estadisticas = signal<EstadisticasAdmin | null>(null);
+  solicitudes = signal<SolicitudAdmin[]>([]);
+  tipoSolicitud = signal<TipoSolicitud>('reservas');
+  tallerSolicitudes = signal<number | null>(null);
+  cargandoSolicitudes = signal(false);
+  talleres = signal<Taller[]>([]);
+  tallerEditando = signal<TallerEditable | null>(null);
+  tallerEditandoId = signal<number | null>(null);
+  artesanos = signal<ArtesanoAdmin[]>([]);
+  nuevoArtesano: NuevoArtesano = { nombre: '', email: '', password: '', taller_id: 0 };
+  reseteandoId = signal<number | null>(null);
+  passwordReseteo = signal('');
+  guardando = signal(false);
 
   readonly filtrosResenas: { valor: FiltroResena; etiqueta: string }[] = [
     { valor: 'PENDIENTE', etiqueta: 'Pendientes' },
@@ -279,6 +304,148 @@ export class Admin implements OnInit {
     // Teléfonos de 10 dígitos son de México: se agrega la lada del país.
     const numero = digitos.length === 10 ? `52${digitos}` : digitos;
     return `https://wa.me/${numero}`;
+  }
+
+  // ---------------------------------------------------------------- pestañas nuevas
+  irA(destino: Pestana): void {
+    this.pestana.set(destino);
+    this.error.set('');
+    if (destino === 'estadisticas') {
+      this.cargarEstadisticas();
+    } else if (destino === 'solicitudes') {
+      this.cargarTalleres();
+      this.cargarSolicitudes();
+    } else if (destino === 'talleres') {
+      this.cargarTalleres(true);
+    } else if (destino === 'artesanos') {
+      this.cargarTalleres();
+      this.cargarArtesanos();
+    }
+  }
+
+  // ---- Estadísticas
+  cargarEstadisticas(): void {
+    this.api.estadisticas().subscribe({
+      next: (e) => this.estadisticas.set(e),
+      error: (e) => this.manejarError(e)
+    });
+  }
+
+  porcentajeRanking(valor: number): number {
+    const maximo = Math.max(1, ...(this.estadisticas()?.talleres_mas_reservados.map((t) => t.reservas) ?? [1]));
+    return Math.round((valor / maximo) * 100);
+  }
+
+  // ---- Reservas y apartados
+  cargarSolicitudes(): void {
+    this.cargandoSolicitudes.set(true);
+    this.api.solicitudes(this.tipoSolicitud(), this.tallerSolicitudes()).subscribe({
+      next: (lista) => {
+        this.solicitudes.set(lista);
+        this.cargandoSolicitudes.set(false);
+      },
+      error: (e) => {
+        this.cargandoSolicitudes.set(false);
+        this.manejarError(e);
+      }
+    });
+  }
+
+  cambiarTipoSolicitud(tipo: TipoSolicitud): void {
+    this.tipoSolicitud.set(tipo);
+    this.cargarSolicitudes();
+  }
+
+  cambiarTallerSolicitudes(evento: Event): void {
+    const valor = (evento.target as HTMLSelectElement).value;
+    this.tallerSolicitudes.set(valor ? Number(valor) : null);
+    this.cargarSolicitudes();
+  }
+
+  claseEstado(estado: string | null): string {
+    const e = (estado || 'pendiente').toLowerCase();
+    if (e.startsWith('confirm')) return 'aprobado';
+    if (e.startsWith('cancel') || e.startsWith('rechaz')) return 'rechazado';
+    return 'pendiente';
+  }
+
+  // ---- Talleres
+  cargarTalleres(recargar = false): void {
+    if (this.talleres().length && !recargar) return;
+    this.talleresService.listar(recargar).subscribe({
+      next: (lista) => this.talleres.set(lista),
+      error: (e) => this.manejarError(e)
+    });
+  }
+
+  nuevoTaller(): void {
+    this.tallerEditandoId.set(null);
+    this.tallerEditando.set({ nombre_taller: '' });
+  }
+
+  editarTaller(taller: Taller): void {
+    const { id, ...editable } = taller;
+    this.tallerEditandoId.set(id);
+    this.tallerEditando.set({ ...editable });
+  }
+
+  guardarTaller(): void {
+    const datos = this.tallerEditando();
+    if (!datos) return;
+    const id = this.tallerEditandoId();
+    this.guardando.set(true);
+    const peticion = id ? this.talleresService.actualizar(id, datos) : this.talleresService.crear(datos);
+    peticion.subscribe({
+      next: () => {
+        this.guardando.set(false);
+        this.tallerEditando.set(null);
+        this.mostrarAviso(id ? 'Taller actualizado.' : 'Taller registrado.');
+        this.cargarTalleres(true);
+      },
+      error: (e) => {
+        this.guardando.set(false);
+        this.manejarError(e);
+      }
+    });
+  }
+
+  // ---- Artesanos
+  cargarArtesanos(): void {
+    this.api.artesanos().subscribe({
+      next: (lista) => this.artesanos.set(lista),
+      error: (e) => this.manejarError(e)
+    });
+  }
+
+  crearArtesano(): void {
+    this.guardando.set(true);
+    this.api.crearArtesano({ ...this.nuevoArtesano }).subscribe({
+      next: () => {
+        this.guardando.set(false);
+        this.mostrarAviso(`Cuenta creada para ${this.nuevoArtesano.email}.`);
+        this.nuevoArtesano = { nombre: '', email: '', password: '', taller_id: 0 };
+        this.cargarArtesanos();
+      },
+      error: (e) => {
+        this.guardando.set(false);
+        this.manejarError(e);
+      }
+    });
+  }
+
+  cambiarPasswordArtesano(id: number): void {
+    this.guardando.set(true);
+    this.api.cambiarPasswordArtesano(id, this.passwordReseteo()).subscribe({
+      next: () => {
+        this.guardando.set(false);
+        this.reseteandoId.set(null);
+        this.mostrarAviso('Contraseña actualizada. Compártela con el artesano.');
+      },
+      error: (e) => {
+        this.guardando.set(false);
+        this.manejarError(e);
+      }
+    });
   }
 
   // ---------------------------------------------------------------- general

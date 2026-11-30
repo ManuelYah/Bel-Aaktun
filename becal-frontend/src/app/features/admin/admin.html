@@ -36,6 +36,22 @@
       [attr.aria-selected]="pestana() === 'productos'" (click)="pestana.set('productos')">
       Productos
     </button>
+    <button type="button" role="tab" class="pestana" data-testid="tab-estadisticas" [class.activa]="pestana() === 'estadisticas'"
+      [attr.aria-selected]="pestana() === 'estadisticas'" (click)="irA('estadisticas')">
+      Estadísticas
+    </button>
+    <button type="button" role="tab" class="pestana" data-testid="tab-solicitudes" [class.activa]="pestana() === 'solicitudes'"
+      [attr.aria-selected]="pestana() === 'solicitudes'" (click)="irA('solicitudes')">
+      Reservas y apartados
+    </button>
+    <button type="button" role="tab" class="pestana" data-testid="tab-talleres" [class.activa]="pestana() === 'talleres'"
+      [attr.aria-selected]="pestana() === 'talleres'" (click)="irA('talleres')">
+      Talleres
+    </button>
+    <button type="button" role="tab" class="pestana" data-testid="tab-artesanos" [class.activa]="pestana() === 'artesanos'"
+      [attr.aria-selected]="pestana() === 'artesanos'" (click)="irA('artesanos')">
+      Artesanos
+    </button>
   </div>
 
   <!-- ===================== RESEÑAS ===================== -->
@@ -207,6 +223,204 @@
         }
       </div>
     }
+  }
+
+  <!-- ===================== ESTADÍSTICAS ===================== -->
+  @if (pestana() === 'estadisticas') {
+    @if (!estadisticas()) {
+      <p class="vacio">Cargando estadísticas...</p>
+    } @else {
+      @let st = estadisticas()!;
+      <div class="tarjetas-stats">
+        <div class="stat anim-entrada" style="--i: 0">
+          <span class="stat-num">{{ st.reservas.total }}</span>
+          <span class="stat-etiqueta">Reservas</span>
+          <span class="stat-detalle">{{ st.reservas.por_estado['pendiente'] || 0 }} pendientes · {{ st.reservas.por_estado['confirmada'] || 0 }} confirmadas</span>
+        </div>
+        <div class="stat anim-entrada" style="--i: 1">
+          <span class="stat-num">{{ st.visitantes_confirmados }}</span>
+          <span class="stat-etiqueta">Visitantes confirmados</span>
+          <span class="stat-detalle">Personas en reservas confirmadas</span>
+        </div>
+        <div class="stat anim-entrada" style="--i: 2">
+          <span class="stat-num">{{ st.apartados.total }}</span>
+          <span class="stat-etiqueta">Apartados</span>
+          <span class="stat-detalle">{{ st.apartados.por_estado['pendiente'] || 0 }} pendientes · {{ st.apartados.por_estado['confirmada'] || 0 }} confirmados</span>
+        </div>
+        <div class="stat anim-entrada" style="--i: 3">
+          <span class="stat-num">★ {{ st.calificacion_promedio }}</span>
+          <span class="stat-etiqueta">Calificación promedio</span>
+          <span class="stat-detalle">{{ st.resenas_aprobadas }} reseñas publicadas</span>
+        </div>
+        <div class="stat anim-entrada" style="--i: 4">
+          <span class="stat-num">{{ st.productos }}</span>
+          <span class="stat-etiqueta">Productos</span>
+          <span class="stat-detalle">en {{ st.talleres }} talleres</span>
+        </div>
+      </div>
+
+      <h2 class="subtitulo">Talleres con más reservas</h2>
+      <div class="lista">
+        @for (t of st.talleres_mas_reservados; track t.id) {
+          <div class="item fila-ranking">
+            <span>{{ t.nombre_taller }}</span>
+            <div class="barra-ranking" [style.--ancho.%]="porcentajeRanking(t.reservas)"></div>
+            <strong>{{ t.reservas }}</strong>
+          </div>
+        }
+      </div>
+    }
+  }
+
+  <!-- ===================== RESERVAS Y APARTADOS ===================== -->
+  @if (pestana() === 'solicitudes') {
+    <div class="filtros" role="group" aria-label="Filtrar solicitudes">
+      <button type="button" class="filtro" [class.activo]="tipoSolicitud() === 'reservas'" (click)="cambiarTipoSolicitud('reservas')">Reservas</button>
+      <button type="button" class="filtro" [class.activo]="tipoSolicitud() === 'apartados'" (click)="cambiarTipoSolicitud('apartados')">Apartados</button>
+      <select class="selector" aria-label="Filtrar por taller" [value]="tallerSolicitudes() ?? ''" (change)="cambiarTallerSolicitudes($event)">
+        <option value="">Todos los talleres</option>
+        @for (t of talleres(); track t.id) {
+          <option [value]="t.id">{{ t.nombre_taller }}</option>
+        }
+      </select>
+    </div>
+
+    @if (cargandoSolicitudes()) {
+      <p class="vacio">Cargando...</p>
+    } @else if (solicitudes().length === 0) {
+      <p class="vacio">No hay {{ tipoSolicitud() }} registrados.</p>
+    } @else {
+      <div class="tabla-contenedor">
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th>Folio</th>
+              <th>Taller</th>
+              <th>Visitante</th>
+              <th>{{ tipoSolicitud() === 'reservas' ? 'Visita' : 'Pieza' }}</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (s of solicitudes(); track s.id) {
+              <tr>
+                <td><strong>{{ tipoSolicitud() === 'reservas' ? 'RES' : 'APT' }}-{{ s.id }}</strong></td>
+                <td>{{ s.nombre_taller || '—' }}</td>
+                <td>
+                  {{ s.nombre }}
+                  <small class="sub">{{ s.email || s.telefono }}</small>
+                </td>
+                <td>
+                  @if (tipoSolicitud() === 'reservas') {
+                    {{ s.fecha_reserva }} {{ s.hora_reserva }} · {{ s.numero_personas }} pers.
+                  } @else {
+                    {{ s.nombre_pieza || 'Pieza' }} × {{ s.cantidad }}
+                  }
+                </td>
+                <td><span class="estado" [class]="'estado estado-' + claseEstado(s.estado)">{{ s.estado || 'Pendiente' }}</span></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+
+  <!-- ===================== TALLERES ===================== -->
+  @if (pestana() === 'talleres') {
+    <div class="barra-acciones">
+      <button type="button" class="btn btn-aprobar" (click)="nuevoTaller()">+ Registrar taller</button>
+    </div>
+
+    @if (tallerEditando(); as t) {
+      <form class="item formulario anim-pop" (ngSubmit)="guardarTaller()">
+        <h2>{{ tallerEditandoId() ? 'Editar taller' : 'Nuevo taller' }}</h2>
+        <div class="rejilla">
+          <label>Nombre del taller *<input name="nombre_taller" [(ngModel)]="t.nombre_taller" required maxlength="255"></label>
+          <label>Artesano a cargo<input name="artesano_encargado" [(ngModel)]="t.artesano_encargado" maxlength="255"></label>
+          <label>Horario<input name="horario" [(ngModel)]="t.horario" maxlength="80" placeholder="9:00 AM - 7:00 PM"></label>
+          <label>WhatsApp (con lada)<input name="telefono_whatsapp" [(ngModel)]="t.telefono_whatsapp" placeholder="529961234567"></label>
+          <label>Precio desde (MXN)<input name="precio_promedio" type="number" min="0" [(ngModel)]="t.precio_promedio"></label>
+          <label>Calidad / partidas<input name="calidad_partidas" [(ngModel)]="t.calidad_partidas" maxlength="100"></label>
+          <label>Foto (URL)<input name="imagen_url" type="url" [(ngModel)]="t.imagen_url"></label>
+          <label>Google Maps (URL)<input name="google_maps_url" type="url" [(ngModel)]="t.google_maps_url"></label>
+          <label>Latitud<input name="lat" type="number" step="any" [(ngModel)]="t.lat"></label>
+          <label>Longitud<input name="lng" type="number" step="any" [(ngModel)]="t.lng"></label>
+        </div>
+        <div class="acciones">
+          <button type="submit" class="btn btn-aprobar" [disabled]="guardando()">{{ guardando() ? 'Guardando...' : 'Guardar' }}</button>
+          <button type="button" class="btn-texto" (click)="tallerEditando.set(null)">Cancelar</button>
+        </div>
+      </form>
+    }
+
+    <div class="lista">
+      @for (t of talleres(); track t.id) {
+        <article class="item">
+          <div class="item-cabecera">
+            <h2>{{ t.nombre_taller }}</h2>
+            @if (t.lat === null || t.lng === null) {
+              <span class="estado estado-pendiente">Sin ubicación en el mapa</span>
+            }
+          </div>
+          <p class="meta">
+            @if (t.artesano_encargado) { <span>👤 {{ t.artesano_encargado }}</span> }
+            @if (t.horario) { <span>🕘 {{ t.horario }}</span> }
+            @if (t.telefono_whatsapp) { <span>💬 {{ t.telefono_whatsapp }}</span> }
+          </p>
+          <div class="acciones">
+            <button type="button" class="btn btn-contorno" (click)="editarTaller(t)">Editar</button>
+          </div>
+        </article>
+      }
+    </div>
+  }
+
+  <!-- ===================== ARTESANOS ===================== -->
+  @if (pestana() === 'artesanos') {
+    <form class="item formulario" (ngSubmit)="crearArtesano()">
+      <h2>Nueva cuenta de artesano</h2>
+      <div class="rejilla">
+        <label>Nombre *<input name="nombre" [(ngModel)]="nuevoArtesano.nombre" required maxlength="100"></label>
+        <label>Correo *<input name="email" type="email" [(ngModel)]="nuevoArtesano.email" required></label>
+        <label>Contraseña inicial *<input name="password" type="text" [(ngModel)]="nuevoArtesano.password" required minlength="8" autocomplete="off"></label>
+        <label>Taller *
+          <select name="taller_id" [(ngModel)]="nuevoArtesano.taller_id" required>
+            <option [ngValue]="0" disabled>Selecciona un taller</option>
+            @for (t of talleres(); track t.id) {
+              <option [ngValue]="t.id">{{ t.nombre_taller }}</option>
+            }
+          </select>
+        </label>
+      </div>
+      <p class="ayuda-form">Mínimo 8 caracteres con letras y números. Compártela con el artesano y pídele que la cambie en su panel (Contraseña).</p>
+      <div class="acciones">
+        <button type="submit" class="btn btn-aprobar" [disabled]="guardando()">{{ guardando() ? 'Creando...' : 'Crear cuenta' }}</button>
+      </div>
+    </form>
+
+    <div class="lista">
+      @for (a of artesanos(); track a.id) {
+        <article class="item">
+          <div class="item-cabecera">
+            <h2>{{ a.nombre }}</h2>
+            <span class="estado estado-aprobado">{{ a.nombre_taller || 'Sin taller' }}</span>
+          </div>
+          <p class="meta"><span>✉️ {{ a.email }}</span></p>
+          <div class="acciones">
+            @if (reseteandoId() === a.id) {
+              <input class="input-en-linea" type="text" [value]="passwordReseteo()" (input)="passwordReseteo.set($any($event.target).value)" placeholder="Contraseña nueva" autocomplete="off">
+              <button type="button" class="btn btn-aprobar" [disabled]="guardando()" (click)="cambiarPasswordArtesano(a.id)">Guardar</button>
+              <button type="button" class="btn-texto" (click)="reseteandoId.set(null)">Cancelar</button>
+            } @else {
+              <button type="button" class="btn btn-contorno" (click)="reseteandoId.set(a.id); passwordReseteo.set('')">Cambiar contraseña</button>
+            }
+          </div>
+        </article>
+      } @empty {
+        <p class="vacio">Todavía no hay cuentas de artesanos.</p>
+      }
+    </div>
   }
 
   @if (fotoAmpliada()) {

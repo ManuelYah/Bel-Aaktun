@@ -309,8 +309,60 @@
 
 .modal-footer {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
   padding: 0 1.4rem 1.3rem;
+}
+
+.modal-footer .btn {
+  margin-left: auto;
+}
+
+.btn-texto-peligro {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #a8391f;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.confirmar-cancelacion,
+.aviso-cancelacion {
+  margin: 0 1.4rem 1rem;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radio-sm);
+}
+
+.confirmar-cancelacion {
+  background: #fdf1ec;
+  border: 1px solid #f2c4b8;
+}
+
+.confirmar-cancelacion p {
+  margin: 0 0 0.75rem;
+}
+
+.acciones-confirmar {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.btn-peligro {
+  --btn-bg: linear-gradient(135deg, #d0553a, #a8391f);
+  --btn-glow: rgba(168, 57, 31, 0.5);
+}
+
+.aviso-cancelacion {
+  background: #e4efe7;
+  color: #274433;
+  border: 1px solid #c6dccd;
+  font-weight: 600;
 }
 
 /* --- RESPONSIVO --- */

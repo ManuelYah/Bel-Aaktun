@@ -1,4 +1,7 @@
 """Flujo completo: reserva -> reseña (queda pendiente) -> el admin la aprueba -> aparece en el foro."""
+import random
+from datetime import date, timedelta
+
 from conftest import ADMIN, api, sufijo
 
 
@@ -9,7 +12,8 @@ def _crear_reserva(correo):
         "email_visitante": correo,
         "telefono_visitante": "9961234567",
         "numero_personas": 2,
-        "fecha_reserva": "2030-01-15",
+        # Fecha futura dentro del año permitido; variable para no llenar el cupo de un horario.
+        "fecha_reserva": (date.today() + timedelta(days=random.randint(30, 300))).isoformat(),
         "hora_reserva": "10:00",
     })
     return r["folio"]

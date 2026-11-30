@@ -8,74 +8,68 @@
       <button class="btn-close" type="button" aria-label="Cerrar" (click)="cancelar()">✕</button>
     </div>
 
-    <div *ngIf="exito" class="alert-success anim-pop">
-      ¡Reserva enviada con éxito! El artesano confirmará tu visita pronto.
+    <!-- Reserva registrada -->
+    <div *ngIf="folio()" class="exito-reserva anim-pop">
+      <span class="exito-icono">🎉</span>
+      <h4>¡Solicitud enviada!</h4>
+      <p>Tu folio es</p>
+      <strong class="exito-folio">{{ folio() }}</strong>
+      <p>Te enviamos la confirmación por correo y avisamos al artesano. Te escribiremos cuando confirme tu visita.</p>
+      <p class="exito-nota">Guarda tu folio: con él y tu correo o teléfono puedes ver o cancelar tu reserva en
+        <a routerLink="/seguimiento" (click)="cancelar()">Consultar mi estatus</a>.</p>
+      <button type="button" class="btn btn-verde" (click)="cancelar()">Entendido</button>
     </div>
 
-    <form *ngIf="!exito" (ngSubmit)="enviarReserva()" #reservaForm="ngForm">
+    <form *ngIf="!folio()" (ngSubmit)="enviarReserva()" #reservaForm="ngForm">
       <div class="form-group">
-        <label>Nombre Completo</label>
-        <input 
-          type="text" 
-          [(ngModel)]="nuevaReserva.nombre_visitante" 
-          name="nombre" 
-          required 
-          placeholder="Ej. Ana Martínez">
+        <label for="res-nombre">Nombre completo</label>
+        <input id="res-nombre" type="text" [(ngModel)]="nuevaReserva.nombre_visitante" name="nombre" required maxlength="100" placeholder="Ej. Ana Martínez" autocomplete="name">
       </div>
 
       <div class="form-row">
         <div class="form-group">
-          <label>Correo Electrónico</label>
-          <input 
-            type="email" 
-            [(ngModel)]="nuevaReserva.email_visitante" 
-            name="email" 
-            required 
-            placeholder="ana@email.com">
+          <label for="res-email">Correo electrónico</label>
+          <input id="res-email" type="email" [(ngModel)]="nuevaReserva.email_visitante" name="email" required email placeholder="ana@email.com" autocomplete="email">
         </div>
         <div class="form-group">
-          <label>Teléfono (WhatsApp)</label>
-          <input 
-            type="tel" 
-            [(ngModel)]="nuevaReserva.telefono_visitante" 
-            name="telefono" 
-            required 
-            placeholder="529991234567">
+          <label for="res-tel">Teléfono (WhatsApp)</label>
+          <input id="res-tel" type="tel" [(ngModel)]="nuevaReserva.telefono_visitante" name="telefono" required placeholder="529991234567" autocomplete="tel">
         </div>
       </div>
 
       <div class="form-row form-row-3">
         <div class="form-group">
-          <label>Fecha</label>
-          <input 
-            type="date" 
-            [(ngModel)]="nuevaReserva.fecha_reserva" 
-            name="fecha" 
-            required>
+          <label for="res-fecha">Fecha</label>
+          <input id="res-fecha" type="date" [(ngModel)]="nuevaReserva.fecha_reserva" name="fecha" [min]="fechaMinima" [max]="fechaMaxima" required>
         </div>
         <div class="form-group">
-          <label>Hora de Visita</label>
-          <input 
-            type="time" 
-            [(ngModel)]="nuevaReserva.hora_reserva" 
-            name="hora" 
-            required>
+          <label for="res-hora">Hora de visita</label>
+          <input id="res-hora" type="time" [(ngModel)]="nuevaReserva.hora_reserva" name="hora" min="08:00" max="20:00" step="900" required>
         </div>
         <div class="form-group">
-          <label>Personas</label>
-          <input 
-            type="number" 
-            [(ngModel)]="nuevaReserva.numero_personas" 
-            name="personas" 
-            min="1" 
-            max="15" 
-            required>
+          <label for="res-personas">Personas</label>
+          <input id="res-personas" type="number" [(ngModel)]="nuevaReserva.numero_personas" name="personas" min="1" [max]="maxPersonas" required>
         </div>
       </div>
+      <small class="ayuda">Visitas de 8:00 a 20:00 hrs, hasta {{ maxPersonas }} personas por reserva.</small>
+
+      <!-- Campo trampa para bots: las personas no lo ven -->
+      <div class="campo-trampa" aria-hidden="true">
+        <label for="res-website">No llenar</label>
+        <input id="res-website" type="text" name="website" [(ngModel)]="website" tabindex="-1" autocomplete="off">
+      </div>
+
+      <div *ngIf="error()" class="alert-error anim-pop" role="alert">{{ error() }}</div>
+
+      <p class="aviso-privacidad">
+        {{ 'comun.aceptoPrivacidad' | t }} <a routerLink="/privacidad" target="_blank">{{ 'pie.privacidad' | t }}</a>.
+      </p>
 
       <div class="modal-actions">
         <button type="button" class="btn btn-claro" (click)="cancelar()">Cancelar</button>
-        <button type="submit" class="btn btn-verde" [disabled]="!reservaForm.form.valid">Confirmar reserva</button>
+        <button type="submit" class="btn btn-verde" [disabled]="!reservaForm.form.valid || enviando()">
+          {{ enviando() ? 'Enviando...' : 'Confirmar reserva' }}
+        </button>
       </div>
     </form>
   </div>

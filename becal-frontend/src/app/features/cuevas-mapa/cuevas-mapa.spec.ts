@@ -1,22 +1,26 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideZonelessChangeDetection } from '@angular/core';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
 
-import { CuevasMapa } from './cuevas-mapa';
+import { Cuevasmapa } from './cuevas-mapa';
 
-describe('CuevasMapa', () => {
-  let component: CuevasMapa;
-  let fixture: ComponentFixture<CuevasMapa>;
-
+describe('Cuevasmapa', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CuevasMapa],
+      imports: [Cuevasmapa],
+      providers: [
+        provideZonelessChangeDetection(),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([])
+      ]
     }).compileComponents();
-
-    fixture = TestBed.createComponent(CuevasMapa);
-    component = fixture.componentInstance;
-    await fixture.whenStable();
   });
 
   it('should create', () => {
-    expect(component).toBeTruthy();
+    const fixture = TestBed.createComponent(Cuevasmapa);
+    expect(fixture.componentInstance).toBeTruthy();
   });
 });

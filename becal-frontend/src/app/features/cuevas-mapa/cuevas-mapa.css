@@ -143,6 +143,39 @@
   flex: 1;
 }
 
+.sin-foto {
+  display: grid;
+  place-items: center;
+  font-size: 2rem;
+}
+
+.sin-ubicacion {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.78rem;
+  color: var(--texto-suave);
+}
+
+.esqueleto-item {
+  cursor: default;
+}
+
+.esq-linea {
+  height: 14px;
+  margin: 0.4rem 0 0.7rem;
+}
+
+.esq-linea.corta {
+  width: 55%;
+}
+
+.error-carga {
+  padding: 1.25rem;
+  text-align: center;
+  color: #8c2f1b;
+  font-weight: 600;
+}
+
 /* --- MAPA --- */
 .mapa-wrapper {
   position: relative;
