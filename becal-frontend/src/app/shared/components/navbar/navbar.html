@@ -1,46 +1,59 @@
-<nav class="navbar">
+<nav class="navbar" [class.con-scroll]="conScroll()" [class.menu-abierto]="menuAbierto()">
   <div class="navbar-container">
-    
+
     <!-- Logo Bécal -->
     <div class="logo">
-      <a routerLink="/">
+      <a routerLink="/" (click)="cerrarMenu()">
         <span class="brand-title">Bel-Aaktun</span>
         <span class="brand-sub">Ruta de las Cuevas</span>
       </a>
     </div>
 
-    <!-- Enlaces de navegación -->
-    <ul class="nav-links">
-  <li><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Inicio</a></li>
-  <li><a href="#tradicion">Tradición</a></li>
-  <li><a routerLink="/catalogo">Catálogo</a></li>
-  
-  <!-- Actualiza esto a /cuevas-mapa -->
-  <li><a routerLink="/cuevas-mapa">Mapa</a></li>
-  
-  <li><a routerLink="/contacto">Contacto</a></li>
-</ul>
+    <!-- Botón hamburguesa (tablet y móvil) -->
+    <button
+      type="button"
+      class="menu-toggle"
+      (click)="alternarMenu()"
+      [attr.aria-expanded]="menuAbierto()"
+      aria-controls="menu-principal"
+      [attr.aria-label]="menuAbierto() ? 'Cerrar menú' : 'Abrir menú'">
+      <span class="barra"></span>
+      <span class="barra"></span>
+      <span class="barra"></span>
+    </button>
 
-    <!-- Acciones (Idioma + Reserva) -->
-    <div class="nav-actions">
-      <div class="lang-selector">
-        <select id="language" aria-label="Seleccionar idioma">
-          <option value="es">ES</option>
-          <option value="en">EN</option>
-          <option value="may">MAY</option>
-        </select>
-        <span class="custom-arrow">⌵</span>
+    <!-- Menú: en escritorio va en línea; en móvil se despliega -->
+    <div id="menu-principal" class="menu">
+      <ul class="nav-links">
+        <li><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" (click)="cerrarMenu()">Inicio</a></li>
+        <li><a routerLink="/" fragment="tradicion" (click)="cerrarMenu()">Tradición</a></li>
+        <li><a routerLink="/catalogo" routerLinkActive="active" (click)="cerrarMenu()">Catálogo</a></li>
+        <li><a routerLink="/cuevas-mapa" routerLinkActive="active" (click)="cerrarMenu()">Mapa</a></li>
+        <li><a routerLink="/foro-talleres" routerLinkActive="active" (click)="cerrarMenu()">Foro</a></li>
+        <li><a routerLink="/contacto" routerLinkActive="active" (click)="cerrarMenu()">Contacto</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <div class="lang-selector">
+          <select id="language" aria-label="Seleccionar idioma">
+            <option value="es">ES</option>
+            <option value="en">EN</option>
+            <option value="may">MAY</option>
+          </select>
+          <span class="custom-arrow">⌵</span>
+        </div>
+
+        <a routerLink="/seguimiento" class="btn btn-fantasma btn-sm btn-nav-estatus" (click)="cerrarMenu()">
+          🔍 Consultar mi estatus
+        </a>
+        <a routerLink="/login" class="btn btn-terracota btn-sm btn-reservar" (click)="cerrarMenu()">Acceso de artesanos</a>
       </div>
-
-      <a routerLink="/login" class="btn-reservar">Acceso de artesanos</a>
     </div>
-
-    <!-- En tu navbar / header -->
-<div class="user-actions">
-  <a routerLink="/seguimiento" class="btn-nav-estatus">
-    🔍 Consultar mi Estatus
-  </a>
-</div>
 
   </div>
 </nav>
+
+<!-- Fondo que cierra el menú móvil -->
+@if (menuAbierto()) {
+  <div class="nav-backdrop anim-fondo" (click)="cerrarMenu()"></div>
+}

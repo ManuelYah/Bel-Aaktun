@@ -191,7 +191,7 @@
               <span class="estado estado-aprobado">{{ p.nombre_taller || 'Sin taller' }}</span>
             </div>
             <p class="meta">
-              @if (p.precio !== null && p.precio !== '') { Precio: $ {{ p.precio }} }
+              @if (p.precio != null) { Precio: $ {{ p.precio }} }
               @if (p.calidad) { · Calidad: {{ p.calidad }} }
             </p>
             <div class="acciones">

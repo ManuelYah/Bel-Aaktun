@@ -1,8 +1,8 @@
 import { Component, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
-import { API_URL } from '../../core/api.config';
+import { SeguimientoService } from '../../core/services/seguimiento.service';
+import { ResultadoSeguimiento } from '../../core/models/seguimiento.model';
 
 @Component({
   selector: 'app-seguimiento',
@@ -12,11 +12,10 @@ import { API_URL } from '../../core/api.config';
   styleUrls: ['./seguimiento.css']
 })
 export class Seguimiento {
-  baseUrl = API_URL;
   terminoBusqueda = '';
   folioBusqueda = '';
   cargando = false;
-  datosBrutos: any = null;
+  datosBrutos: ResultadoSeguimiento | null = null;
   mensajeError = '';
 
   // Modal de Detalle
@@ -30,7 +29,7 @@ export class Seguimiento {
   limiteVisible: number = 5;
 
   constructor(
-    private http: HttpClient,
+    private seguimientoService: SeguimientoService,
     private cdr: ChangeDetectorRef
   ) {}
 
@@ -47,10 +46,7 @@ export class Seguimiento {
     this.limiteVisible = 5;
     this.cdr.detectChanges();
 
-    this.http.post(`${this.baseUrl}/seguimiento`, {
-      contacto: this.terminoBusqueda,
-      folio: this.folioBusqueda
-    }).subscribe({
+    this.seguimientoService.buscar(this.terminoBusqueda, this.folioBusqueda).subscribe({
       next: (res: any) => {
         this.datosBrutos = res;
         this.cargando = false;

@@ -1,9 +1,8 @@
-import { API_URL } from '../../core/api.config';
 import { Component, Input, Output, EventEmitter, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
-import { Reserva, RespuestaReserva } from '../../core/models/reserva.model';
+import { Reserva } from '../../core/models/reserva.model';
+import { ReservasService } from '../../core/services/reservas.service';
 
 @Component({
   selector: 'app-crear-reserva',
@@ -13,7 +12,7 @@ import { Reserva, RespuestaReserva } from '../../core/models/reserva.model';
   styleUrl: './reserva.css'
 })
 export class CrearReserva {
-  private http = inject(HttpClient);
+  private reservasService = inject(ReservasService);
 
   @Input() tallerId!: number;
   @Input() nombreTaller: string = '';
@@ -47,14 +46,14 @@ export class CrearReserva {
     // Asignamos el ID del taller seleccionado
     this.nuevaReserva.taller_id = this.tallerId;
 
-    this.http.post<RespuestaReserva>(`${API_URL}/reservas`, this.nuevaReserva).subscribe({
+    this.reservasService.crear(this.nuevaReserva).subscribe({
       next: (response) => {
         this.exito = true;
         
         // Notificación con folio de la reserva
         alert(
           `¡Reserva realizada con éxito!\n\n` +
-          `Número de Folio: ${response['folio']}\n\n` +
+          `Número de Folio: ${response.folio}\n\n` +
           `Hemos enviado un correo de confirmación a tu bandeja. Por favor espera a que el taller confirme o rechace tu visita.`
         );
         

@@ -1,27 +1,28 @@
-<section class="foro-wrapper">
-  <div class="foro-header">
+<section class="fondo-modulo fondo-foro fondo-suave">
+  <header class="encabezado-modulo foro-header">
     <div>
-      <h2>Foro de Experiencias y Reseñas de Talleres</h2>
-      <p class="subtitulo">
-        Haz clic en cualquier reseña para ver los detalles y fotografías compartidas.
-      </p>
+      <span class="etiqueta">✦ Voces de los visitantes</span>
+      <h1>Foro de <em>Experiencias</em></h1>
+      <p>Reseñas de quienes ya visitaron las cuevas y talleres. Toca cualquier reseña para ver los detalles y las fotografías.</p>
     </div>
 
     <div class="acciones-principales">
-      <button type="button" class="btn-primario" data-testid="foro-nuevo" (click)="abrirFormulario('crear')">
-        + Dejar comentario
+      <button type="button" class="btn btn-terracota" data-testid="foro-nuevo" (click)="abrirFormulario('crear')">
+        ✍️ Dejar comentario
       </button>
-      <button type="button" class="btn-secundario" (click)="abrirFormulario('editar')">
+      <button type="button" class="btn btn-fantasma" (click)="abrirFormulario('editar')">
         Editar comentario
       </button>
     </div>
-  </div>
+  </header>
 
-  <div *ngIf="mensajeExito" class="alerta exito" data-testid="foro-exito">{{ mensajeExito }}</div>
+  <div class="superficie foro-wrapper">
+
+  <div *ngIf="mensajeExito" class="alerta exito anim-pop" data-testid="foro-exito">{{ mensajeExito }}</div>
   <div *ngIf="mensajeError && !mostrarFormulario" class="alerta error">{{ mensajeError }}</div>
 
   <!-- Formulario para crear o editar -->
-  <div *ngIf="mostrarFormulario" class="card-formulario">
+  <div *ngIf="mostrarFormulario" class="card-formulario anim-pop">
     <div class="form-top">
       <h3>
         {{ modo === 'crear' ? 'Publicar comentario de visita o apartado' : 'Editar comentario existente' }}
@@ -152,10 +153,10 @@
       </div>
 
       <div class="form-acciones full-ancho">
-        <button type="button" class="btn-secundario" (click)="cerrarFormulario()" [disabled]="enviando">
+        <button type="button" class="btn btn-claro" (click)="cerrarFormulario()" [disabled]="enviando">
           Cancelar
         </button>
-        <button type="submit" class="btn-primario" data-testid="foro-publicar" [disabled]="formRef.invalid || enviando">
+        <button type="submit" class="btn btn-verde" data-testid="foro-publicar" [disabled]="formRef.invalid || enviando">
           {{ enviando ? 'Guardando...' : (modo === 'crear' ? 'Publicar comentario' : 'Guardar cambios') }}
         </button>
       </div>
@@ -176,17 +177,24 @@
   </div>
 
   <!-- Listado del foro -->
-  <div *ngIf="cargandoLista" class="estado-vacio">Cargando comentarios...</div>
+  <div *ngIf="cargandoLista" class="cargando-lista">
+    <p class="texto-carga">Cargando comentarios...</p>
+    <div class="comentario-card esqueleto-comentario" *ngFor="let n of [1, 2, 3]" aria-hidden="true">
+      <div class="esqueleto esq-linea corta"></div>
+      <div class="esqueleto esq-linea"></div>
+    </div>
+  </div>
 
-  <div *ngIf="!cargandoLista && comentarios.length === 0" class="estado-vacio">
+  <div *ngIf="!cargandoLista && comentarios.length === 0" class="estado-vacio anim-entrada">
     Aún no hay comentarios publicados para este filtro.
   </div>
 
   <div class="lista-comentarios" *ngIf="!cargandoLista && comentarios.length > 0">
     <article
-      class="comentario-card"
+      class="comentario-card anim-entrada"
       data-testid="foro-comentario"
-      *ngFor="let item of comentarios"
+      *ngFor="let item of comentarios; let i = index"
+      [style.--i]="i"
       [class.expandida]="expandidoId === item.id"
     >
       <!-- Cabecera visible: Taller + Estrellas + Título (sin folio) -->
@@ -209,7 +217,7 @@
       </div>
 
       <!-- Contenido desplegable al hacer clic: Descripción + hasta 3 fotos -->
-      <div class="comentario-detalle" *ngIf="expandidoId === item.id">
+      <div class="comentario-detalle anim-pop" *ngIf="expandidoId === item.id">
         <p class="comentario-descripcion">{{ item.descripcion }}</p>
 
         <div class="galeria-fotos" *ngIf="item.fotos && item.fotos.length > 0">
@@ -221,5 +229,6 @@
         </div>
       </div>
     </article>
+  </div>
   </div>
 </section>

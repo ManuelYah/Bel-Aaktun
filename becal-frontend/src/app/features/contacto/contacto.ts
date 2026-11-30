@@ -1,8 +1,7 @@
 import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
-import { API_URL } from '../../core/api.config';
+import { ContactoService } from '../../core/services/contacto.service';
 
 @Component({
   selector: 'app-contacto',
@@ -12,7 +11,7 @@ import { API_URL } from '../../core/api.config';
   styleUrls: ['./contacto.css']
 })
 export class Contacto {
-  private http = inject(HttpClient);
+  private contactoService = inject(ContactoService);
   private cdr = inject(ChangeDetectorRef);
 
   // Datos del negocio
@@ -46,8 +45,8 @@ export class Contacto {
     }
 
     this.enviando = true;
-    this.http
-      .post<{ message: string }>(`${API_URL}/contacto`, {
+    this.contactoService
+      .enviarMensaje({
         nombre: this.nombre,
         email: this.email,
         telefono: this.telefono,

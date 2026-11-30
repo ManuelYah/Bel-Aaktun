@@ -2,7 +2,7 @@ import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
 import { esUrlDeLaApi } from '../api.config';
-import { AuthService } from '../services/auth';
+import { AuthService } from '../services/auth.service';
 
 /** Agrega el token a cada petición a la API y cierra la sesión si el servidor la rechaza. */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {

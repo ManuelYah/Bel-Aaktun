@@ -671,3 +671,108 @@
   cursor: pointer;
 }
 .btn-logout:hover { background: rgba(255, 255, 255, 0.15); }
+
+/* ==========================================
+   REDISEÑO: fondo, superficie, botones y animaciones
+   ========================================== */
+
+/* La imagen la pone .fondo-modulo (global); aquí solo se ajusta el layout. */
+.dashboard-layout.fondo-modulo {
+  padding: 0;
+  min-height: calc(100vh - var(--nav-h));
+  background: transparent;
+}
+
+/* El navbar del sitio es fijo: el panel lateral se pega debajo de él. */
+.dashboard-sidebar {
+  top: var(--nav-h);
+  height: calc(100vh - var(--nav-h));
+  background: rgba(40, 28, 20, 0.94);
+  backdrop-filter: blur(10px);
+  border-right: 1px solid rgba(226, 177, 60, 0.15);
+}
+
+.dashboard-container {
+  background: rgba(250, 246, 238, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: calc(var(--radio) + 6px);
+  box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(14px);
+  animation: aparecer 0.7s var(--suave) both;
+}
+
+.dashboard-section {
+  border-radius: var(--radio);
+  box-shadow: var(--sombra-sm);
+  animation: aparecer 0.6s 0.1s var(--suave) both;
+}
+
+/* Botones más vivos (se conservan sus colores) */
+.btn-primary,
+.btn-cancelar,
+.btn-edit,
+.btn-delete,
+.btn-accept,
+.btn-cancel,
+.btn-add-img,
+.btn-logout {
+  border-radius: 999px;
+  transition: transform 0.25s var(--rebote), box-shadow 0.25s ease, filter 0.25s ease, background-color 0.2s ease;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #2f55b5, #1e3a8a);
+  box-shadow: 0 10px 22px -10px rgba(30, 58, 138, 0.6);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #3b63c9, #1d4ed8);
+}
+
+.btn-primary:hover,
+.btn-cancelar:hover,
+.btn-edit:hover,
+.btn-delete:hover,
+.btn-accept:hover,
+.btn-cancel:hover,
+.btn-add-img:hover {
+  transform: translateY(-2px);
+  filter: saturate(1.15);
+  box-shadow: 0 12px 22px -10px rgba(34, 21, 16, 0.45);
+}
+
+.btn-primary:active,
+.btn-cancelar:active,
+.btn-edit:active,
+.btn-delete:active,
+.btn-accept:active,
+.btn-cancel:active,
+.btn-add-img:active {
+  transform: scale(0.96);
+}
+
+.modal-overlay {
+  background: rgba(20, 12, 8, 0.65);
+  backdrop-filter: blur(6px);
+}
+
+.modal-card.modal-respuesta {
+  border-radius: calc(var(--radio) + 6px);
+  animation: pop 0.45s var(--rebote) both;
+}
+
+@media (max-width: 800px) {
+  .sidebar-toggle {
+    top: calc(var(--nav-h) + 0.5rem);
+    border-radius: 999px;
+  }
+
+  .dashboard-sidebar {
+    top: var(--nav-h);
+    height: calc(100dvh - var(--nav-h));
+  }
+
+  .dashboard-container {
+    border-radius: var(--radio);
+  }
+}

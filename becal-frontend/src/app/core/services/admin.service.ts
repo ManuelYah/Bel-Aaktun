@@ -2,52 +2,15 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { API_URL } from '../api.config';
-
-export type EstadoResena = 'PENDIENTE' | 'APROBADO' | 'RECHAZADO';
-export type FiltroResena = EstadoResena | 'TODOS';
-export type EstadoMensaje = 'NUEVO' | 'LEIDO' | 'ARCHIVADO';
-export type FiltroMensaje = EstadoMensaje | 'TODOS';
-
-export interface ResumenAdmin {
-  comentarios_pendientes: number;
-  mensajes_nuevos: number;
-}
-
-export interface ResenaAdmin {
-  id: number;
-  folio: string;
-  tipo_solicitud: 'RESERVA' | 'APARTADO';
-  taller_id: number;
-  nombre_taller: string | null;
-  autor_nombre: string;
-  contacto: string;
-  calificacion: number;
-  titulo: string;
-  descripcion: string;
-  estado: EstadoResena;
-  motivo_rechazo: string | null;
-  created_at: string;
-  fotos: string[];
-}
-
-export interface MensajeContacto {
-  id: number;
-  nombre: string;
-  email: string | null;
-  telefono: string | null;
-  mensaje: string;
-  estado: EstadoMensaje;
-  created_at: string;
-}
-
-export interface ProductoCatalogo {
-  id: number;
-  nombre_pieza: string | null;
-  nombre_taller: string | null;
-  precio: number | string | null;
-  calidad: string | null;
-  imagen_url: string | null;
-}
+import {
+  EstadoMensaje,
+  EstadoResena,
+  FiltroMensaje,
+  FiltroResena,
+  MensajeContacto,
+  ResenaAdmin,
+  ResumenAdmin
+} from '../models/admin.model';
 
 @Injectable({ providedIn: 'root' })
 export class AdminService {
@@ -85,13 +48,5 @@ export class AdminService {
 
   eliminarMensaje(id: number): Observable<unknown> {
     return this.http.delete(`${this.base}/mensajes/${id}`);
-  }
-
-  productos(): Observable<ProductoCatalogo[]> {
-    return this.http.get<ProductoCatalogo[]>(`${API_URL}/productos`);
-  }
-
-  eliminarProducto(id: number): Observable<unknown> {
-    return this.http.delete(`${API_URL}/productos/${id}`);
   }
 }

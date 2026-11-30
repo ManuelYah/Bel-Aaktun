@@ -1,23 +1,47 @@
 @import "tailwindcss";
 @import "leaflet/dist/leaflet.css";
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
 
-/* Variables de color y tipografía */
+/* =====================================================================
+   BEL-AAKTUN · ESTILOS GLOBALES
+   Paleta original: crema/arena, marrón cueva, terracota, verde selva y
+   dorado de palma. Aquí viven los tokens, los botones, los fondos de cada
+   módulo, las superficies legibles y las animaciones compartidas.
+   ===================================================================== */
+
 :root {
   --font-heading: 'Playfair Display', Georgia, serif;
   --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  
-  /* Paleta de colores inspirada en la maqueta */
-  --color-bg-light: #f7f4ee;   /* Fondo crema/arena */
-  --color-bg-dark: #221510;    /* Fondo marrón cueva */
-  --color-accent: #c45b35;     /* Terracota / Barro */
-  --color-green: #3a5343;      /* Verde selva artesanal */
+
+  /* Paleta (sin cambios) */
+  --color-bg-light: #f7f4ee;   /* crema / arena */
+  --color-bg-dark: #221510;    /* marrón cueva */
+  --color-accent: #c45b35;     /* terracota */
+  --color-green: #3a5343;      /* verde selva */
   --color-text-dark: #2c1a12;
+  --color-gold: #e2b13c;       /* dorado palma */
+
+  /* Derivados de la paleta */
+  --terracota-claro: #e0754c;
+  --terracota-oscuro: #a8452a;
+  --verde-claro: #4f7059;
+  --verde-oscuro: #2a3d31;
+  --texto-suave: #6b5b53;
+  --borde-suave: #e6dccb;
+
+  --nav-h: 72px;
+  --radio: 18px;
+  --radio-sm: 12px;
+  --sombra: 0 18px 45px -18px rgba(34, 21, 16, 0.45);
+  --sombra-sm: 0 8px 22px -12px rgba(34, 21, 16, 0.35);
+  --rebote: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --suave: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Tipografía base para todo el cuerpo */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--nav-h) + 12px);
+}
+
 body {
   font-family: var(--font-body);
   background-color: var(--color-bg-light);
@@ -25,15 +49,463 @@ body {
   margin: 0;
   padding: 0;
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
 
-/* Tipografía para todos los títulos (Encabezados estilo Serif) */
 h1, h2, h3, h4, .brand-title {
   font-family: var(--font-heading);
   font-weight: 600;
   letter-spacing: -0.02em;
 }
 
-html {
-  scroll-behavior: smooth;
+::selection {
+  background: var(--color-accent);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+/* =====================================================================
+   BOTONES (más vivos: degradado, brillo, elevación y rebote)
+   Uso:  class="btn btn-terracota" | btn-verde | btn-claro | btn-fantasma
+         + btn-sm / btn-lg / btn-bloque
+   ===================================================================== */
+.btn {
+  --btn-bg: linear-gradient(135deg, var(--terracota-claro), var(--color-accent) 55%, var(--terracota-oscuro));
+  --btn-color: #fff;
+  --btn-glow: rgba(196, 91, 53, 0.45);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.4rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--btn-bg);
+  color: var(--btn-color);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 10px 22px -10px var(--btn-glow), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: transform 0.25s var(--rebote), box-shadow 0.25s ease, filter 0.25s ease;
+}
+
+/* Destello que cruza el botón al pasar el cursor */
+.btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.7s var(--suave);
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  filter: saturate(1.15) brightness(1.05);
+  box-shadow: 0 16px 30px -12px var(--btn-glow), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.btn:hover::after {
+  transform: translateX(120%);
+}
+
+.btn:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.btn:disabled,
+.btn[disabled] {
+  cursor: not-allowed;
+  filter: grayscale(0.4) opacity(0.65);
+  transform: none;
+  box-shadow: none;
+}
+
+.btn-terracota { /* valores por defecto */ }
+
+.btn-verde {
+  --btn-bg: linear-gradient(135deg, var(--verde-claro), var(--color-green) 55%, var(--verde-oscuro));
+  --btn-glow: rgba(58, 83, 67, 0.5);
+}
+
+.btn-dorado {
+  --btn-bg: linear-gradient(135deg, #f1c95a, var(--color-gold) 55%, #c8962a);
+  --btn-color: var(--color-bg-dark);
+  --btn-glow: rgba(226, 177, 60, 0.55);
+}
+
+.btn-claro {
+  --btn-bg: rgba(255, 255, 255, 0.92);
+  --btn-color: var(--terracota-oscuro);
+  --btn-glow: rgba(34, 21, 16, 0.25);
+  border: 1.5px solid rgba(196, 91, 53, 0.35);
+}
+
+.btn-claro:hover {
+  --btn-bg: #fff6f0;
+  border-color: var(--color-accent);
+}
+
+.btn-fantasma {
+  --btn-bg: rgba(255, 255, 255, 0.08);
+  --btn-color: #fff;
+  --btn-glow: rgba(0, 0, 0, 0.3);
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(6px);
+}
+
+.btn-fantasma:hover {
+  --btn-bg: rgba(255, 255, 255, 0.18);
+  border-color: #fff;
+}
+
+.btn-whatsapp {
+  --btn-bg: linear-gradient(135deg, #3ee07f, #25d366 55%, #1da851);
+  --btn-glow: rgba(37, 211, 102, 0.5);
+}
+
+.btn-sm { padding: 0.5rem 1rem; font-size: 0.85rem; }
+.btn-lg { padding: 1rem 2rem; font-size: 1.1rem; }
+.btn-bloque { width: 100%; }
+
+/* =====================================================================
+   FONDOS DE MÓDULO + SUPERFICIES LEGIBLES
+   <div class="fondo-modulo fondo-catalogo"> ... <div class="superficie">
+   La imagen queda fija detrás (sin background-attachment, que falla en iOS)
+   con una capa oscura cálida encima para que el texto blanco se lea.
+   ===================================================================== */
+.fondo-modulo {
+  position: relative;
+  isolation: isolate;
+  min-height: calc(100vh - var(--nav-h));
+  padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 4vw, 2rem) 4rem;
+  box-sizing: border-box;
+}
+
+.fondo-modulo::before,
+.fondo-modulo::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+}
+
+.fondo-modulo::before {
+  background-image: var(--fondo);
+  background-size: cover;
+  background-position: var(--fondo-pos, center);
+  animation: fondo-zoom 18s ease-out both;
+}
+
+.fondo-modulo::after {
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at top, rgba(34, 21, 16, 0.35), transparent 60%),
+    linear-gradient(180deg, rgba(34, 21, 16, 0.78) 0%, rgba(34, 21, 16, 0.55) 45%, rgba(34, 21, 16, 0.82) 100%);
+}
+
+/* Imágenes de poca resolución: se difuminan para que no se vean pixeladas */
+.fondo-suave::before {
+  filter: blur(6px) saturate(1.1);
+  inset: -24px;
+}
+
+.fondo-catalogo { --fondo: url('/imagenes/catalogo.jpg'); }
+.fondo-mapa { --fondo: url('/imagenes/mapa.jpg'); --fondo-pos: center 70%; }
+.fondo-foro { --fondo: url('/imagenes/foro.jpg'); }
+.fondo-login { --fondo: url('/imagenes/login.jpg'); --fondo-pos: 30% center; }
+.fondo-seguimiento { --fondo: url('/imagenes/seguimiento.jpg'); }
+.fondo-contacto { --fondo: url('/imagenes/contacto-dashboard.avif'); }
+
+/* Encabezado de módulo, sobre la imagen */
+.encabezado-modulo {
+  max-width: 1200px;
+  margin: 0 auto clamp(1.25rem, 3vw, 2rem);
+  color: #fff;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
+  animation: aparecer 0.8s var(--suave) both;
+}
+
+.encabezado-modulo .etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(196, 91, 53, 0.25);
+  border: 1px solid rgba(226, 177, 60, 0.45);
+  color: #f6d88f;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  backdrop-filter: blur(6px);
+}
+
+.encabezado-modulo h1 {
+  margin: 0.75rem 0 0.5rem;
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: #fff;
+}
+
+.encabezado-modulo h1 em {
+  font-style: italic;
+  color: #f2a57f;
+}
+
+.encabezado-modulo p {
+  margin: 0;
+  max-width: 680px;
+  font-size: clamp(0.98rem, 2vw, 1.12rem);
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+/* Panel translúcido que garantiza la lectura sobre la imagen */
+.superficie {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: clamp(1rem, 3vw, 2rem);
+  box-sizing: border-box;
+  background: rgba(250, 246, 238, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: calc(var(--radio) + 6px);
+  box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  animation: aparecer 0.8s 0.1s var(--suave) both;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .superficie { background: rgba(250, 246, 238, 0.97); }
+}
+
+/* =====================================================================
+   ANIMACIONES
+   ===================================================================== */
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes pop {
+  0%   { opacity: 0; transform: scale(0.82) translateY(18px); }
+  60%  { opacity: 1; transform: scale(1.03) translateY(-2px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes desvanecer {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes brillo-carga {
+  from { background-position: 200% 0; }
+  to   { background-position: -200% 0; }
+}
+
+@keyframes fondo-zoom {
+  from { transform: scale(1.08); }
+  to   { transform: scale(1); }
+}
+
+@keyframes flotar {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(8px); }
+}
+
+/* Pop para tarjetas y modales que se despliegan */
+.anim-pop { animation: pop 0.45s var(--rebote) both; }
+.anim-fondo { animation: desvanecer 0.25s ease both; }
+
+/* Entrada escalonada de listas que llegan del servidor.
+   Siempre termina visible (aunque el elemento esté fuera de pantalla). */
+.anim-entrada {
+  animation: aparecer 0.6s var(--suave) both;
+  animation-delay: calc(min(var(--i, 0), 10) * 70ms);
+}
+
+/* Aparición al hacer scroll (directiva appReveal) */
+.reveal {
+  opacity: 0;
+  transform: translateY(36px);
+  transition: opacity 0.8s var(--suave), transform 0.8s var(--suave);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal.reveal-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Esqueletos de carga */
+.esqueleto {
+  border-radius: 10px;
+  background: linear-gradient(90deg, #ece3d3 0%, #f8f3ea 40%, #ece3d3 80%);
+  background-size: 300% 100%;
+  animation: brillo-carga 1.4s linear infinite;
+}
+
+.texto-carga {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin: 0 0 1.25rem;
+  color: var(--texto-suave);
+  font-weight: 600;
+}
+
+.texto-carga::before {
+  content: "";
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+  border: 3px solid rgba(196, 91, 53, 0.25);
+  border-top-color: var(--color-accent);
+  animation: girar 0.8s linear infinite;
+}
+
+@keyframes girar {
+  to { transform: rotate(360deg); }
+}
+
+/* =====================================================================
+   MAPA (Leaflet vive fuera de los componentes: estilos globales)
+   ===================================================================== */
+.leaflet-popup {
+  animation: pop 0.45s var(--rebote) both;
+  transform-origin: bottom center;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 16px;
+  padding: 0;
+  overflow: hidden;
+  box-shadow: 0 22px 45px -18px rgba(34, 21, 16, 0.55);
+}
+
+.leaflet-popup-content {
+  margin: 0;
+  width: 230px !important;
+  font-family: var(--font-body);
+}
+
+.leaflet-container a.leaflet-popup-close-button {
+  top: 6px;
+  right: 6px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--color-text-dark);
+  font-size: 18px;
+  line-height: 24px;
+  z-index: 2;
+}
+
+.popup-cueva img {
+  display: block;
+  width: 100%;
+  height: 110px;
+  object-fit: cover;
+}
+
+.popup-cueva .popup-cuerpo {
+  padding: 0.75rem 0.9rem 0.9rem;
+}
+
+.popup-cueva .popup-titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-bottom: 0.35rem;
+}
+
+.popup-cueva h4 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--color-bg-dark);
+  line-height: 1.2;
+}
+
+.popup-cueva p {
+  margin: 0 0 0.25rem;
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+}
+
+.popup-cueva .popup-precio {
+  margin: 0.35rem 0 0.7rem;
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.popup-cueva .popup-acciones {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.leaflet-container .popup-cueva a.btn { color: #fff; }
+
+.pill-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fff6e0;
+  border: 1px solid #f6dc8f;
+  color: #a1560b;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pill-rating.sin-resenas {
+  background: #f3f1ec;
+  border-color: #e4ded3;
+  color: #7a6d63;
+  font-weight: 600;
+}
+
+/* =====================================================================
+   ACCESIBILIDAD: sin animaciones si el usuario lo pide
+   ===================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
 }

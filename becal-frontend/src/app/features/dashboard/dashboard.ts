@@ -1,49 +1,15 @@
-import { API_URL } from '../../core/api.config';
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { AuthService } from '../../core/services/auth';
-
-interface Reserva {
-  id: number;
-  taller_id: number;
-  nombre_visitante: string;
-  email_visitante: string;
-  telefono_visitante: string;
-  numero_personas: number;
-  fecha_reserva: string;
-  hora_reserva: string;
-  estado: string;
-  respuesta_artesano?: string;
-}
-
-interface Apartado {
-  id: number;
-  producto_id: number;
-  taller_id: number;
-  nombre_pieza?: string;
-  nombre_cliente: string;
-  email_cliente: string;
-  telefono_cliente: string;
-  cantidad: number;
-  estado: string;
-  respuesta_artesano?: string;
-  fecha_creacion?: string;
-}
-
-interface Producto {
-  id?: number;
-  artesano_id?: number;
-  taller_id?: number;
-  nombre_pieza: string;
-  descripcion: string;
-  precio: number;
-  calidad: string;
-  imagen_url?: string;
-  imagenes: string[];
-}
+import { AuthService } from '../../core/services/auth.service';
+import { ReservasService } from '../../core/services/reservas.service';
+import { ApartadosService } from '../../core/services/apartados.service';
+import { ProductosService } from '../../core/services/productos.service';
+import { Reserva } from '../../core/models/reserva.model';
+import { Apartado } from '../../core/models/apartado.model';
+import { GuardarProductoPayload, Producto } from '../../core/models/producto.model';
+import { CambioEstadoSolicitud } from '../../core/models/solicitud.model';
 
 @Component({
   selector: 'app-dashboard',
@@ -124,10 +90,10 @@ export class Dashboard implements OnInit {
     imagenes: ['']
   };
 
-  private baseUrl = API_URL;
-
   constructor(
-    private http: HttpClient,
+    private reservasService: ReservasService,
+    private apartadosService: ApartadosService,
+    private productosService: ProductosService,
     private cdr: ChangeDetectorRef,
     private authService: AuthService,
     private router: Router
@@ -155,7 +121,7 @@ export class Dashboard implements OnInit {
   }
 
   cargarReservas(): void {
-    this.http.get<Reserva[]>(`${this.baseUrl}/reservas/taller/${this.tallerId}`).subscribe({
+    this.reservasService.listarPorTaller(this.tallerId).subscribe({
       next: (data) => {
         this.reservas = [...data];
         this.cdr.detectChanges();
@@ -165,7 +131,7 @@ export class Dashboard implements OnInit {
   }
 
   cargarApartados(): void {
-    this.http.get<Apartado[]>(`${this.baseUrl}/apartados/taller/${this.tallerId}`).subscribe({
+    this.apartadosService.listarPorTaller(this.tallerId).subscribe({
       next: (data) => {
         this.apartados = [...data];
         this.cdr.detectChanges();
@@ -175,7 +141,7 @@ export class Dashboard implements OnInit {
   }
 
   cargarProductos(): void {
-    this.http.get<Producto[]>(`${this.baseUrl}/productos/taller/${this.tallerId}`).subscribe({
+    this.productosService.listarPorTaller(this.tallerId).subscribe({
       next: (data) => {
         this.productos = data;
         this.cdr.detectChanges();
@@ -209,12 +175,12 @@ export class Dashboard implements OnInit {
     if (!this.apartadoSeleccionado) return;
 
     const nuevoEstado = this.accionModal === 'Confirmar' ? 'Confirmado' : 'Cancelado';
-    const payload = {
+    const payload: CambioEstadoSolicitud = {
       estado: nuevoEstado,
       respuesta_artesano: this.mensajeArtesano
     };
 
-    this.http.patch(`${this.baseUrl}/apartados/${this.apartadoSeleccionado.id}`, payload).subscribe({
+    this.apartadosService.actualizarEstado(this.apartadoSeleccionado.id, payload).subscribe({
       next: () => {
         if (this.medioContacto === 'whatsapp' && this.apartadoSeleccionado?.telefono_cliente) {
           const mensajeEncoded = encodeURIComponent(this.mensajeArtesano);
@@ -237,7 +203,7 @@ export class Dashboard implements OnInit {
 
   eliminarApartado(apartadoId: number): void {
     if (confirm('¿Estás seguro de eliminar este registro de apartado?')) {
-      this.http.delete(`${this.baseUrl}/apartados/${apartadoId}`).subscribe({
+      this.apartadosService.eliminar(apartadoId).subscribe({
         next: () => this.cargarApartados(),
         error: (err) => console.error('Error eliminando apartado:', err)
       });
@@ -271,13 +237,16 @@ export class Dashboard implements OnInit {
   enviarRespuestaReservaYActualizar(): void {
     if (!this.reservaSeleccionada) return;
 
+    const reservaId = this.reservaSeleccionada.id;
+    if (!reservaId) return;
+
     const nuevoEstado = this.accionReservaModal === 'Confirmar' ? 'Confirmada' : 'Cancelada';
-    const payload = {
+    const payload: CambioEstadoSolicitud = {
       estado: nuevoEstado,
       respuesta_artesano: this.mensajeReservaArtesano // <-- ¡Faltaba esta línea en el payload!
     };
 
-    this.http.patch(`${this.baseUrl}/reservas/${this.reservaSeleccionada.id}`, payload).subscribe({
+    this.reservasService.actualizarEstado(reservaId, payload).subscribe({
       next: () => {
         if (this.medioContactoReserva === 'whatsapp' && this.reservaSeleccionada?.telefono_visitante) {
           const mensajeEncoded = encodeURIComponent(this.mensajeReservaArtesano);
@@ -298,9 +267,10 @@ export class Dashboard implements OnInit {
     });
   }
 
-  eliminarReserva(reservaId: number): void {
+  eliminarReserva(reservaId?: number): void {
+    if (!reservaId) return;
     if (confirm('¿Estás seguro de eliminar esta reserva?')) {
-      this.http.delete(`${this.baseUrl}/reservas/${reservaId}`).subscribe({
+      this.reservasService.eliminar(reservaId).subscribe({
         next: () => this.cargarReservas(),
         error: (err) => console.error('Error eliminando reserva:', err)
       });
@@ -316,7 +286,7 @@ export class Dashboard implements OnInit {
     }
 
     const imgsValidas = this.nuevoProducto.imagenes?.filter(img => img && img.trim() !== '') || [];
-    const payload = {
+    const payload: GuardarProductoPayload = {
       artesano_id: this.tallerId,
       taller_id: this.tallerId,
       nombre_pieza: this.nuevoProducto.nombre_pieza,
@@ -328,7 +298,7 @@ export class Dashboard implements OnInit {
     };
 
     if (this.modoEdicion && this.productoEditandoId) {
-      this.http.put(`${this.baseUrl}/productos/${this.productoEditandoId}`, payload).subscribe({
+      this.productosService.actualizar(this.productoEditandoId, payload).subscribe({
         next: () => {
           alert('Producto actualizado exitosamente');
           this.cancelarEdicion();
@@ -337,7 +307,7 @@ export class Dashboard implements OnInit {
         error: (err) => console.error('Error actualizando producto:', err)
       });
     } else {
-      this.http.post(`${this.baseUrl}/productos`, payload).subscribe({
+      this.productosService.crear(payload).subscribe({
         next: () => {
           alert('Producto agregado exitosamente');
           this.cancelarEdicion();
@@ -386,7 +356,7 @@ export class Dashboard implements OnInit {
   eliminarProducto(productoId?: number): void {
     if (!productoId) return;
     if (confirm('¿Estás seguro de eliminar este producto del catálogo?')) {
-      this.http.delete(`${this.baseUrl}/productos/${productoId}`).subscribe({
+      this.productosService.eliminar(productoId).subscribe({
         next: () => this.cargarProductos(),
         error: (err) => console.error('Error eliminando producto:', err)
       });

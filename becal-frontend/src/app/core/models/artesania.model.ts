@@ -1,15 +1,16 @@
+// Producto tal como lo devuelve GET /api/productos.
+// Lo usan el catálogo público (features/catalogo) y el panel de administración (features/admin).
 export interface Artesania {
   id: number;
-  taller_id?: number;
-  artesano_id?: number;
-  nombre_taller: string;       // Nombre del Taller / Cueva
-  nombre_pieza: string;       // <--- Agrega esta línea para el nombre del producto
-  descripcion?: string;
-  precio?: number;
-  precio_promedio?: number;
-  calidad?: string;
-  calidad_partidas?: string;
-  imagen_url?: string;
-  imagenes?: string[];
-  fecha_creacion?: string;
+  taller_id: number;
+  nombre_taller: string | null;   // null si el taller ya no existe
+  nombre_pieza: string;
+  descripcion: string | null;
+  precio: number;
+  calidad: string;
+  imagen_url: string;             // Primera foto, o '' si no tiene
+  // Datos del taller (vienen del JOIN con artesanias; null si el taller no existe)
+  artesano_encargado: string | null;
+  telefono_whatsapp: string | null;
+  google_maps_url: string | null;
 }

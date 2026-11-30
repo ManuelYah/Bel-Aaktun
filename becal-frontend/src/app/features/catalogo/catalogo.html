@@ -1,160 +1,175 @@
-<div class="catalogo-container">
-  
-  <!-- Barra de Filtros -->
-  <div class="filtros-bar">
-    <div class="filtro-item">
-      <label>TALLER / CUEVA</label>
-      <select [(ngModel)]="tallerSeleccionado" (change)="aplicarFiltros()">
-        <option value="todos">Todos los talleres</option>
-        <option *ngFor="let t of talleres" [value]="t.id">{{ t.nombre }}</option>
-      </select>
-    </div>
+<div class="fondo-modulo fondo-catalogo">
 
-    <div class="filtro-item">
-      <label>CALIDAD</label>
-      <select [(ngModel)]="calidadSeleccionada" (change)="aplicarFiltros()">
-        <option value="todas">Todas las calidades</option>
-        <option *ngFor="let cal of calidadesDisponibles" [value]="cal">{{ cal }}</option>
-      </select>
-    </div>
+  <header class="encabezado-modulo">
+    <span class="etiqueta">✦ Hecho a mano en Bécal</span>
+    <h1>Catálogo de <em>Artesanías</em></h1>
+    <p>Sombreros, bolsas y piezas de jipi tejidas en las cuevas de nuestros artesanos. Aparta la tuya y recógela directamente en el taller.</p>
+  </header>
 
-    <div class="filtro-item">
-      <label>PRECIO</label>
-      <select [(ngModel)]="ordenPrecio" (change)="aplicarFiltros()">
-        <option value="sin_orden">Sin ordenar</option>
-        <option value="menor_mayor">Precio: Menor a Mayor</option>
-        <option value="mayor_menor">Precio: Mayor a Menor</option>
-      </select>
-    </div>
+  <div class="superficie catalogo-container">
 
-    <div class="filtro-item">
-      <label>FECHA DE PUBLICACIÓN</label>
-      <select [(ngModel)]="ordenFecha" (change)="aplicarFiltros()">
-        <option value="recientes">Más recientes primero</option>
-        <option value="antiguos">Más antiguos primero</option>
-      </select>
-    </div>
-  </div>
-
-  <div class="acciones-barra-superior">
-    <button type="button" class="btn-limpiar" (click)="limpiarFiltros()">Limpiar filtros</button>
-    <button type="button" class="btn-ir-foro" (click)="irAlForo()">
-      💬 Ver Foro de Reseñas
-    </button>
-  </div>
-
-  <!-- Estado de Carga -->
-  <div *ngIf="cargando" class="loading-state">
-    <p>Cargando catálogo de artesanías...</p>
-  </div>
-
-  <!-- Sin Resultados -->
-  <div *ngIf="!cargando && filteredArtesanias.length === 0" class="empty-state">
-    <p>No se encontraron piezas artesanales con los filtros seleccionados.</p>
-  </div>
-
-  <!-- Grid de Productos / Artesanías -->
-  <div *ngIf="!cargando && filteredArtesanias.length > 0" class="productos-grid">
-    <div *ngFor="let item of filteredArtesanias" class="producto-card" data-testid="producto-card">
-      <div class="card-img-container">
-        <img [src]="item.imagen_url || 'assets/placeholder.jpg'" [alt]="item.nombre_pieza || item.nombre_taller" class="producto-img">
-        <span class="badge-calidad">{{ item.calidad || item.calidad_partidas || 'Fina' }}</span>
+    <!-- Barra de Filtros -->
+    <div class="filtros-bar">
+      <div class="filtro-item">
+        <label for="f-taller">TALLER / CUEVA</label>
+        <select id="f-taller" [(ngModel)]="tallerSeleccionado" (change)="aplicarFiltros()">
+          <option value="todos">Todos los talleres</option>
+          <option *ngFor="let t of talleres" [value]="t.id">{{ t.nombre }}</option>
+        </select>
       </div>
-      
-      <div class="card-body">
-        <!-- Nombre del Taller / Cueva + Calificación -->
-        <div class="taller-tag-row">
-          <span class="taller-tag">
-            📍 {{ item.nombre_taller || 'Taller Artesanal' }}
-          </span>
-          <span
-            class="rating-pill"
-            *ngIf="getTotalResenasItem(item) > 0; else sinResenasCatalogo">
-            ★ {{ getPromedioItem(item) | number:'1.1-1' }}
-            <small>({{ getTotalResenasItem(item) }})</small>
-          </span>
-          <ng-template #sinResenasCatalogo>
-            <span class="rating-pill sin-resenas">★ Nuevo</span>
-          </ng-template>
-        </div>
 
-        <!-- Nombre de la Pieza -->
-        <h3 class="pieza-titulo">
-          {{ item.nombre_pieza || item.nombre_taller }}
-        </h3>
+      <div class="filtro-item">
+        <label for="f-calidad">CALIDAD</label>
+        <select id="f-calidad" [(ngModel)]="calidadSeleccionada" (change)="aplicarFiltros()">
+          <option value="todas">Todas las calidades</option>
+          <option *ngFor="let cal of calidadesDisponibles" [value]="cal">{{ cal }}</option>
+        </select>
+      </div>
 
-        <!-- Descripción -->
-        <p class="descripcion">
-          {{ item.descripcion || 'Pieza elaborada artesanalmente en cueva tradicional.' }}
-        </p>
+      <div class="filtro-item">
+        <label for="f-precio">PRECIO</label>
+        <select id="f-precio" [(ngModel)]="ordenPrecio" (change)="aplicarFiltros()">
+          <option value="sin_orden">Sin ordenar</option>
+          <option value="menor_mayor">Precio: Menor a Mayor</option>
+          <option value="mayor_menor">Precio: Mayor a Menor</option>
+        </select>
+      </div>
 
-        <div class="card-footer">
-          <span class="precio">${{ (item.precio || item.precio_promedio || 0) | number:'1.2-2' }} MXN</span>
-          <button class="btn-detalles" (click)="abrirDetalles(item)">Ver detalles</button>
-        </div>
+      <div class="filtro-item">
+        <label for="f-fecha">FECHA DE PUBLICACIÓN</label>
+        <select id="f-fecha" [(ngModel)]="ordenFecha" (change)="aplicarFiltros()">
+          <option value="recientes">Más recientes primero</option>
+          <option value="antiguos">Más antiguos primero</option>
+        </select>
       </div>
     </div>
-  </div>
 
+    <div class="acciones-barra-superior">
+      <span class="conteo" *ngIf="!cargando">{{ filteredArtesanias.length }} pieza(s)</span>
+      <div class="acciones-derecha">
+        <button type="button" class="btn btn-claro btn-sm" (click)="limpiarFiltros()">↺ Limpiar filtros</button>
+        <button type="button" class="btn btn-terracota btn-sm" (click)="irAlForo()">💬 Ver Foro de Reseñas</button>
+      </div>
+    </div>
+
+    <!-- Estado de carga: tarjetas esqueleto -->
+    <ng-container *ngIf="cargando">
+      <p class="texto-carga">Cargando catálogo de artesanías...</p>
+      <div class="productos-grid" aria-hidden="true">
+        <div class="producto-card esqueleto-card" *ngFor="let n of [1, 2, 3, 4, 5, 6]">
+          <div class="esqueleto esq-img"></div>
+          <div class="card-body">
+            <div class="esqueleto esq-linea corta"></div>
+            <div class="esqueleto esq-linea titulo"></div>
+            <div class="esqueleto esq-linea"></div>
+            <div class="esqueleto esq-linea media"></div>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- Sin Resultados -->
+    <div *ngIf="!cargando && filteredArtesanias.length === 0" class="empty-state anim-entrada">
+      <span class="empty-icono">🧺</span>
+      <p>No se encontraron piezas artesanales con los filtros seleccionados.</p>
+      <button type="button" class="btn btn-verde btn-sm" (click)="limpiarFiltros()">Ver todo el catálogo</button>
+    </div>
+
+    <!-- Grid de Productos -->
+    <div *ngIf="!cargando && filteredArtesanias.length > 0" class="productos-grid">
+      <div
+        *ngFor="let item of filteredArtesanias; let i = index"
+        class="producto-card"
+        data-testid="producto-card"
+        appReveal
+        [revealDelay]="(i % 4) * 90"
+        (click)="abrirDetalles(item)">
+        <div class="card-img-container">
+          <img *ngIf="item.imagen_url; else sinFoto" [src]="item.imagen_url" [alt]="item.nombre_pieza || item.nombre_taller" class="producto-img" loading="lazy">
+          <ng-template #sinFoto><div class="sin-foto">🎩</div></ng-template>
+          <span class="badge-calidad">{{ item.calidad || 'Fina' }}</span>
+        </div>
+
+        <div class="card-body">
+          <div class="taller-tag-row">
+            <span class="taller-tag">📍 {{ item.nombre_taller || 'Taller Artesanal' }}</span>
+            <span class="pill-rating" *ngIf="getTotalResenasItem(item) > 0; else sinResenasCatalogo">
+              ★ {{ getPromedioItem(item) | number:'1.1-1' }}
+              <small>({{ getTotalResenasItem(item) }})</small>
+            </span>
+            <ng-template #sinResenasCatalogo>
+              <span class="pill-rating sin-resenas">★ Nuevo</span>
+            </ng-template>
+          </div>
+
+          <h3 class="pieza-titulo">{{ item.nombre_pieza || item.nombre_taller }}</h3>
+
+          <p class="descripcion">
+            {{ item.descripcion || 'Pieza elaborada artesanalmente en cueva tradicional.' }}
+          </p>
+
+          <div class="card-footer">
+            <span class="precio">${{ (item.precio || 0) | number:'1.2-2' }} <small>MXN</small></span>
+            <button type="button" class="btn btn-terracota btn-sm" (click)="abrirDetalles(item); $event.stopPropagation()">Ver detalles</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
 </div>
 
 <!-- ========================================== -->
 <!-- MODAL 1: DETALLES DEL PRODUCTO Y TALLER   -->
 <!-- ========================================== -->
-<div *ngIf="mostrarModalDetalles && productoSeleccionado" class="modal-overlay">
-  <div class="modal-card">
-    <button class="btn-close" (click)="cerrarModales()">✕</button>
+<div *ngIf="mostrarModalDetalles && productoSeleccionado" class="modal-overlay anim-fondo" (click)="cerrarModales()">
+  <div class="modal-card anim-pop" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+    <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrarModales()">✕</button>
 
     <div class="modal-body-grid">
-      <!-- Imagen del Producto -->
       <div class="modal-img-col">
-        <img [src]="productoSeleccionado.imagen_url || 'assets/placeholder.jpg'" [alt]="productoSeleccionado.nombre_pieza" class="modal-img">
+        <img *ngIf="productoSeleccionado.imagen_url; else sinFotoModal" [src]="productoSeleccionado.imagen_url" [alt]="productoSeleccionado.nombre_pieza" class="modal-img">
+        <ng-template #sinFotoModal><div class="sin-foto modal-img">🎩</div></ng-template>
       </div>
 
-      <!-- Información del Producto y Taller -->
       <div class="modal-info-col">
         <div class="taller-tag-row">
           <span class="modal-taller-tag">📍 {{ productoSeleccionado.nombre_taller || 'Taller Artesanal' }}</span>
-          <span
-            class="rating-pill"
-            *ngIf="getTotalResenasItem(productoSeleccionado) > 0">
+          <span class="pill-rating" *ngIf="getTotalResenasItem(productoSeleccionado) > 0">
             ★ {{ getPromedioItem(productoSeleccionado) | number:'1.1-1' }}
             <small>({{ getTotalResenasItem(productoSeleccionado) }} reseñas)</small>
           </span>
         </div>
 
         <h2 class="modal-title">{{ productoSeleccionado.nombre_pieza || productoSeleccionado.nombre_taller }}</h2>
-        <p class="modal-precio">${{ (productoSeleccionado.precio || productoSeleccionado.precio_promedio || 0) | number:'1.2-2' }} MXN</p>
-        <span class="badge-calidad-modal">Calidad: {{ productoSeleccionado.calidad || productoSeleccionado.calidad_partidas || 'Fina' }}</span>
+        <p class="modal-precio">${{ (productoSeleccionado.precio || 0) | number:'1.2-2' }} <small>MXN</small></p>
+        <span class="badge-calidad-modal">Calidad: {{ productoSeleccionado.calidad || 'Fina' }}</span>
 
         <p class="modal-desc">{{ productoSeleccionado.descripcion || 'Pieza elaborada artesanalmente en cueva tradicional.' }}</p>
 
-        <!-- Información traída de la tabla artesanias -->
         <div class="taller-info-box">
           <h3>Información del Taller / Cueva</h3>
-          <p><strong>Artesano a Cargo:</strong> {{ productoSeleccionado.artesano_encargado || 'No especificado' }}</p>
+          <p><strong>Artesano a cargo:</strong> {{ productoSeleccionado.artesano_encargado || 'No especificado' }}</p>
           <p>
-            <strong>WhatsApp / Teléfono:</strong> 
+            <strong>WhatsApp / Teléfono:</strong>
             <ng-container *ngIf="productoSeleccionado.telefono_whatsapp; else sinTelefono">
               <a [href]="'https://wa.me/' + productoSeleccionado.telefono_whatsapp" target="_blank" class="contacto-link whatsapp-link">
-                💬 {{ productoSeleccionado.telefono_whatsapp }} (WhatsApp)
+                💬 {{ productoSeleccionado.telefono_whatsapp }}
               </a>
-              <span class="separador"> | </span>
-              <a [href]="'tel:+' + productoSeleccionado.telefono_whatsapp" class="contacto-link llamada-link">
-                📞 Llamar
-              </a>
+              <span class="separador">|</span>
+              <a [href]="'tel:+' + productoSeleccionado.telefono_whatsapp" class="contacto-link llamada-link">📞 Llamar</a>
             </ng-container>
             <ng-template #sinTelefono>No disponible</ng-template>
           </p>
           <p *ngIf="productoSeleccionado.google_maps_url">
-            <strong>Ubicación:</strong> 
+            <strong>Ubicación:</strong>
             <a [href]="productoSeleccionado.google_maps_url" target="_blank" class="maps-link">Ver en Google Maps 📍</a>
           </p>
         </div>
 
         <div class="modal-actions">
-          <button class="btn-apartar" (click)="abrirFormularioApartado()">Apartar Producto</button>
-          <button class="btn-cancelar" (click)="cerrarModales()">Cerrar</button>
+          <button type="button" class="btn btn-verde" (click)="abrirFormularioApartado()">🛍️ Apartar producto</button>
+          <button type="button" class="btn btn-claro" (click)="cerrarModales()">Cerrar</button>
         </div>
       </div>
     </div>
@@ -164,41 +179,41 @@
 <!-- ========================================== -->
 <!-- MODAL 2: FORMULARIO APARTAR PRODUCTO      -->
 <!-- ========================================== -->
-<div *ngIf="mostrarModalApartado && productoSeleccionado" class="modal-overlay">
-  <div class="modal-card modal-form">
+<div *ngIf="mostrarModalApartado && productoSeleccionado" class="modal-overlay anim-fondo" (click)="cerrarModales()">
+  <div class="modal-card modal-form anim-pop" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
     <div class="modal-header">
-      <h2>Apartar Producto: {{ productoSeleccionado.nombre_pieza || productoSeleccionado.nombre_taller }}</h2>
-      <button class="btn-close" (click)="cerrarModales()">✕</button>
+      <h2>Apartar: {{ productoSeleccionado.nombre_pieza || productoSeleccionado.nombre_taller }}</h2>
+      <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrarModales()">✕</button>
     </div>
 
     <p class="modal-subtitle">Taller: <strong>{{ productoSeleccionado.nombre_taller }}</strong></p>
 
     <form (ngSubmit)="confirmarApartado()" class="apartar-form">
       <div class="form-group">
-        <label>Nombre Completo *</label>
-        <input type="text" [(ngModel)]="formularioApartado.nombre_cliente" name="nombre_cliente" placeholder="Ej. Ana Martínez" required>
+        <label for="ap-nombre">Nombre completo *</label>
+        <input id="ap-nombre" type="text" [(ngModel)]="formularioApartado.nombre_cliente" name="nombre_cliente" placeholder="Ej. Ana Martínez" required>
       </div>
 
       <div class="form-row">
         <div class="form-group">
-          <label>Correo Electrónico</label>
-          <input type="email" [(ngModel)]="formularioApartado.email_cliente" name="email_cliente" placeholder="ana@email.com">
+          <label for="ap-email">Correo electrónico</label>
+          <input id="ap-email" type="email" [(ngModel)]="formularioApartado.email_cliente" name="email_cliente" placeholder="ana@email.com">
         </div>
 
         <div class="form-group">
-          <label>Teléfono (WhatsApp) *</label>
-          <input type="tel" [(ngModel)]="formularioApartado.telefono_cliente" name="telefono_cliente" placeholder="529991234567" required>
+          <label for="ap-tel">Teléfono (WhatsApp) *</label>
+          <input id="ap-tel" type="tel" [(ngModel)]="formularioApartado.telefono_cliente" name="telefono_cliente" placeholder="529991234567" required>
         </div>
       </div>
 
       <div class="form-group">
-        <label>Cantidad de Piezas *</label>
-        <input type="number" [(ngModel)]="formularioApartado.cantidad" name="cantidad" min="1" required>
+        <label for="ap-cantidad">Cantidad de piezas *</label>
+        <input id="ap-cantidad" type="number" [(ngModel)]="formularioApartado.cantidad" name="cantidad" min="1" required>
       </div>
 
       <div class="modal-actions-right">
-        <button type="button" class="btn-cancelar" (click)="cerrarModales()">Cancelar</button>
-        <button type="submit" class="btn-confirmar">Confirmar Apartado</button>
+        <button type="button" class="btn btn-claro" (click)="cerrarModales()">Cancelar</button>
+        <button type="submit" class="btn btn-verde">Confirmar apartado</button>
       </div>
     </form>
   </div>

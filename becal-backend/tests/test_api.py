@@ -373,5 +373,48 @@ class PruebasDeDocumentacion(PruebaBase):
         self.assertIn("Listar reseñas", vista.__doc__)
 
 
+class PruebasDeSecretKey(unittest.TestCase):
+    """Sin una SECRET_KEY fija las sesiones se perdían en cada reinicio."""
+
+    BASE = {"RUN_BOOTSTRAP": False}
+
+    def test_en_produccion_no_arranca_sin_secret_key(self):
+        with self.assertRaisesRegex(RuntimeError, "SECRET_KEY no está definida"):
+            create_app({**self.BASE, "SECRET_KEY_DEFINIDA": False, "FLASK_DEBUG": False})
+
+    def test_en_produccion_no_acepta_una_clave_corta(self):
+        with self.assertRaisesRegex(RuntimeError, "demasiado corta"):
+            create_app({**self.BASE, "SECRET_KEY": "corta", "SECRET_KEY_DEFINIDA": True, "FLASK_DEBUG": False})
+
+    def test_con_clave_valida_arranca(self):
+        app = create_app({**self.BASE, "SECRET_KEY": "x" * 64, "SECRET_KEY_DEFINIDA": True, "FLASK_DEBUG": False})
+        self.assertEqual(app.config["SECRET_KEY"], "x" * 64)
+
+    def test_en_desarrollo_o_pruebas_se_permite_una_temporal(self):
+        create_app({**self.BASE, "SECRET_KEY_DEFINIDA": False, "FLASK_DEBUG": True})
+        create_app({**self.BASE, "SECRET_KEY_DEFINIDA": False, "TESTING": True})
+
+
+class PruebasDeFormatoJson(unittest.TestCase):
+    """Lo que devuelve MySQL (Decimal, DATE, TIMESTAMP) debe llegar como lo esperan los modelos del frontend."""
+
+    def test_precios_como_numero_y_fechas_en_iso(self):
+        from datetime import date, datetime, timedelta
+        from decimal import Decimal
+
+        app = create_app({"TESTING": True, "RUN_BOOTSTRAP": False})
+        with app.app_context():
+            datos = app.json.loads(app.json.dumps({
+                "precio": Decimal("120.50"),
+                "fecha_reserva": date(2026, 12, 5),
+                "created_at": datetime(2026, 11, 30, 9, 15),
+                "hora": timedelta(hours=10, minutes=30),
+            }))
+        self.assertEqual(datos["precio"], 120.5)
+        self.assertEqual(datos["fecha_reserva"], "2026-12-05")
+        self.assertEqual(datos["created_at"], "2026-11-30T09:15:00")
+        self.assertEqual(datos["hora"], "10:30")
+
+
 if __name__ == "__main__":
     unittest.main()

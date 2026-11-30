@@ -1,6 +1,7 @@
-<div class="login-container">
-  <div class="login-card">
+<div class="fondo-modulo fondo-login login-container">
+  <div class="login-card anim-pop">
     <div class="brand-header">
+      <span class="brand-icono" aria-hidden="true">✦</span>
       <h2>Bel-Aaktun</h2>
       <p>Portal para artesanos y administración</p>
     </div>
@@ -40,9 +41,11 @@
         }
       </div>
 
-      <button type="submit" class="btn-primary" data-testid="login-submit" [disabled]="isLoading">
-        {{ isLoading ? 'Iniciando sesión...' : 'Ingresar al Panel' }}
+      <button type="submit" class="btn btn-terracota btn-bloque btn-lg" data-testid="login-submit" [disabled]="isLoading">
+        {{ isLoading ? 'Iniciando sesión...' : 'Ingresar al panel' }}
       </button>
     </form>
+
+    <a routerLink="/" class="volver">← Volver al sitio</a>
   </div>
 </div>

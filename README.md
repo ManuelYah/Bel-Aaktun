@@ -3,13 +3,15 @@ Sistema de Gestión y Visibilidad para el Sector Turístico de Calkiní (con enf
 
 ## Puesta en marcha
 
-1. Copia `.env.example` como `.env` y llena los valores:
+1. Copia `becal-backend/.env.example` como `becal-backend/.env` y llena los valores:
    - `SECRET_KEY`: `python -c "import secrets; print(secrets.token_hex(32))"`
    - `ADMIN_EMAIL` y `ADMIN_PASSWORD`: el administrador se crea al iniciar (mínimo 10 caracteres).
    - `MAIL_PASSWORD`: contraseña de aplicación de Gmail (nunca la subas al repositorio).
-2. `docker compose up --build`
-3. Frontend: `cd becal-frontend && npm install && npm start` (http://localhost:4200).
-4. Documentación de la API: http://localhost:5000/apidocs
+   - `DB_*`: conexión a MySQL cuando corres el backend con `python run.py`.
+2. Copia `.env.example` (raíz) como `.env`: contraseñas de MySQL para Docker y datos de las pruebas Selenium.
+3. `docker compose up --build`. Al crear la base por primera vez se carga `becal-backend/schema.sql` (tablas, talleres, productos y cuentas de artesanos).
+4. Frontend: `cd becal-frontend && npm install && npm start` (http://localhost:4200).
+5. Documentación de la API: http://localhost:5000/apidocs
 
 Para crear o cambiar la contraseña de un administrador después:
 

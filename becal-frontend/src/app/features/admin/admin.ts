@@ -1,17 +1,18 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
+import { AdminService } from '../../core/services/admin.service';
+import { ProductosService } from '../../core/services/productos.service';
+import { AuthService } from '../../core/services/auth.service';
 import {
-  AdminService,
   EstadoMensaje,
   EstadoResena,
   FiltroMensaje,
   FiltroResena,
   MensajeContacto,
-  ProductoCatalogo,
   ResenaAdmin,
   ResumenAdmin
-} from '../../core/services/admin.service';
-import { AuthService } from '../../core/services/auth';
+} from '../../core/models/admin.model';
+import { Artesania } from '../../core/models/artesania.model';
 
 type Pestana = 'resenas' | 'mensajes' | 'productos';
 
@@ -23,6 +24,7 @@ type Pestana = 'resenas' | 'mensajes' | 'productos';
 })
 export class Admin implements OnInit {
   private api = inject(AdminService);
+  private productosService = inject(ProductosService);
   private auth = inject(AuthService);
 
   usuario = this.auth.currentUser;
@@ -33,7 +35,7 @@ export class Admin implements OnInit {
 
   resenas = signal<ResenaAdmin[]>([]);
   mensajes = signal<MensajeContacto[]>([]);
-  productos = signal<ProductoCatalogo[]>([]);
+  productos = signal<Artesania[]>([]);
   confirmandoId = signal<string | null>(null);
   resumen = signal<ResumenAdmin>({ comentarios_pendientes: 0, mensajes_nuevos: 0 });
 
@@ -85,7 +87,7 @@ export class Admin implements OnInit {
   }
 
   cargarProductos(): void {
-    this.api.productos().subscribe({
+    this.productosService.listar().subscribe({
       next: (lista) => this.productos.set(lista),
       error: (e) => this.manejarError(e)
     });
@@ -99,9 +101,9 @@ export class Admin implements OnInit {
     this.confirmandoId.set(null);
   }
 
-  eliminarProducto(producto: ProductoCatalogo): void {
+  eliminarProducto(producto: Artesania): void {
     this.trabajandoId.set(producto.id);
-    this.api.eliminarProducto(producto.id).subscribe({
+    this.productosService.eliminar(producto.id).subscribe({
       next: () => {
         this.trabajandoId.set(null);
         this.confirmandoId.set(null);

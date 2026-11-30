@@ -1,23 +1,32 @@
-<section class="contacto-section">
+<section class="fondo-modulo fondo-contacto fondo-suave contacto-section">
+  <header class="encabezado-modulo">
+    <span class="etiqueta">✦ Estamos para ayudarte</span>
+    <h1>Planea tu <em>visita a Bécal</em></h1>
+    <p>Escríbenos para organizar tu recorrido por las cuevas, preguntar por una pieza o conocer a los artesanos.</p>
+  </header>
+
   <div class="container">
-    
+
     <!-- Info Card -->
-    <div class="info-card">
+    <div class="info-card anim-entrada">
       <h2>Ponte en contacto con Bel Áaktun</h2>
       <p class="subtitle">Descubre las cuevas y el arte del tejido de sombreros jipi en Bécal, Campeche.</p>
       
       <div class="datos-lista">
         <div class="dato-item">
+          <span class="dato-icono">💬</span>
           <strong>WhatsApp</strong>
           <a [href]="'https://wa.me/' + whatsappNumero" target="_blank">+52 996 963 2246</a>
         </div>
         
         <div class="dato-item">
+          <span class="dato-icono">✉️</span>
           <strong>Correo Electrónico</strong>
           <a [href]="'mailto:' + correo">{{ correo }}</a>
         </div>
 
         <div class="dato-item">
+          <span class="dato-icono">📍</span>
           <strong>Ubicación</strong>
           <span>Bécal, Calkiní, Campeche, México</span>
         </div>
@@ -25,7 +34,7 @@
     </div>
 
     <!-- Form Card -->
-    <div class="form-card">
+    <div class="form-card anim-entrada" style="--i: 2">
       <h3>Envíanos un mensaje directo</h3>
       <form (ngSubmit)="enviarMensaje()">
         <div class="form-group">
@@ -56,14 +65,14 @@
         </div>
 
         @if (exito) {
-          <div class="aviso aviso-ok" data-testid="contacto-ok" role="status">{{ exito }}</div>
+          <div class="aviso aviso-ok anim-pop" data-testid="contacto-ok" role="status">{{ exito }}</div>
         }
         @if (error) {
-          <div class="aviso aviso-error" role="alert">{{ error }}</div>
+          <div class="aviso aviso-error anim-pop" role="alert">{{ error }}</div>
         }
 
         <div class="form-actions">
-          <button type="submit" class="btn-enviar" data-testid="contacto-enviar" [disabled]="enviando">
+          <button type="submit" class="btn btn-terracota btn-bloque btn-enviar" data-testid="contacto-enviar" [disabled]="enviando">
             {{ enviando ? 'Enviando...' : 'Enviar mensaje' }}
           </button>
         </div>

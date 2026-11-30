@@ -28,23 +28,19 @@ services:
     # Sin "ports": solo nginx (servicio web) lo alcanza, por la red interna.
     expose:
       - "5000"
+    # Credenciales del backend (SECRET_KEY, ADMIN_*, MAIL_*, CORS_ORIGINS...): becal-backend/.env
+    env_file:
+      - path: ./becal-backend/.env
+        required: false
+    # Lo de aquí tiene prioridad sobre env_file: la conexión a MySQL debe coincidir
+    # con el servicio mysql_db, que toma sus credenciales del .env de la raíz.
     environment:
       DB_HOST: mysql_db
       DB_PORT: 3306
       DB_USER: ${DB_USER:-becal_user}
       DB_PASSWORD: ${DB_PASSWORD:-becal_pass}
       DB_NAME: ${DB_NAME:-becal_db}
-      SECRET_KEY: ${SECRET_KEY:-}
-      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
-      ADMIN_NOMBRE: ${ADMIN_NOMBRE:-Administrador}
-      MAIL_USERNAME: ${MAIL_USERNAME:-}
-      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
-      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4200,http://127.0.0.1:4200}
       TRUST_PROXY: "1"
-      CONTACTO_MAX_POR_HORA: ${CONTACTO_MAX_POR_HORA:-5}
-      MAIL_SUPPRESS_SEND: ${MAIL_SUPPRESS_SEND:-}
-      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-}
     volumes:
       - uploads_data:/app/app/static/uploads
     depends_on:
